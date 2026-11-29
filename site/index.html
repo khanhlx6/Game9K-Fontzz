@@ -40,8 +40,14 @@
     <title>fontzz</title>
     <script>
       try {
-        var t = localStorage.getItem("fontzz-theme");
-        if (t) document.documentElement.dataset.theme = t;
+        var theme = localStorage.getItem("fontzz-theme");
+        var language = localStorage.getItem("fontzz-language");
+        if (theme) document.documentElement.dataset.theme = theme;
+        if (language === "en" || language === "vi") {
+          document.documentElement.lang = language;
+        } else if (navigator.language.toLowerCase().startsWith("vi")) {
+          document.documentElement.lang = "vi";
+        }
       } catch (e) {}
     </script>
   </head>

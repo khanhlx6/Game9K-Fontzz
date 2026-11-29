@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { BASIC, EXTENDED, Family } from "../data";
+import { BASIC, EXTENDED, Family, fallback } from "../data";
 import { Theme } from "../App";
+import { format, useLanguage } from "../i18n";
 
 interface Props {
   family: Family;
@@ -95,6 +96,7 @@ function interp(o: Outlines, g: GlyphRec, w: number): { width: number; contours:
 }
 
 export default function GlyphsView({ family, weight }: Props) {
+  const { t } = useLanguage();
   const [set, setSet] = useState<"basic" | "extended">("basic");
   const [data, setData] = useState<Outlines | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -114,18 +116,18 @@ export default function GlyphsView({ family, weight }: Props) {
   const rec = data?.glyphs[current];
   const shape = useMemo(() => (data && rec ? interp(data, rec, weight) : null), [data, rec, weight]);
 
-  const ff = { fontFamily: `"${family.name}"` };
+  const ff = { fontFamily: `"${family.name}", ${fallback(family)}` };
   const top = (data?.asc ?? 750) + 70;
   const bot = (data?.desc ?? -210) - 40;
   const vw = Math.max(shape ? shape.width + 300 : 760, 760);
   const cx = shape ? (vw - shape.width) / 2 : vw / 2;
   const metrics: [string, number][] = data
     ? [
-        ["Ascender", data.asc],
-        ["Cap height", data.cap],
-        ["x-height", data.xh],
-        ["Baseline", 0],
-        ["Descender", data.desc],
+        [t.ascender, data.asc],
+        [t.capHeight, data.cap],
+        [t.xHeight, data.xh],
+        [t.baseline, 0],
+        [t.descender, data.desc],
       ]
     : [];
 
@@ -141,18 +143,18 @@ export default function GlyphsView({ family, weight }: Props) {
               onPointerEnter={() => setHover(ch)}
               onFocus={() => setHover(ch)}
               onClick={() => setPinned(ch)}
-              aria-label={`Inspect ${ch}`}
+              aria-label={format(t.inspect, { char: ch })}
             >
               {ch}
             </button>
           ))}
         </div>
-        <div className="glyph-sets" role="tablist" aria-label="Character set">
+        <div className="glyph-sets" role="tablist" aria-label={t.characterSet}>
           <button className={"seg" + (set === "basic" ? " on" : "")} onClick={() => setSet("basic")}>
-            Basic Latin
+            {t.basicLatin}
           </button>
           <button className={"seg" + (set === "extended" ? " on" : "")} onClick={() => setSet("extended")}>
-            Accents and symbols
+            {t.accentsSymbols}
           </button>
         </div>
       </div>
@@ -163,15 +165,15 @@ export default function GlyphsView({ family, weight }: Props) {
           </span>
           <span className="insp-meta">
             <b>U+{current.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}</b>
-            <span>{shape ? `Advance ${Math.round(shape.width)}` : "Rendered from the font"}</span>
+            <span>{shape ? format(t.advance, { width: Math.round(shape.width) }) : t.renderedFromFont}</span>
           </span>
           <button
             className={"seg small" + (construct ? " on" : "")}
             onClick={() => setConstruct((c) => !c)}
             disabled={!shape}
-            title="Show the overlapping strokes each glyph is built from"
+            title={t.showConstruction}
           >
-            Construction
+            {t.construction}
           </button>
         </div>
         <svg className="insp-svg" viewBox={`0 ${-top} ${vw} ${top - bot}`} preserveAspectRatio="xMidYMid meet">
@@ -224,11 +226,7 @@ export default function GlyphsView({ family, weight }: Props) {
           )}
         </svg>
         <p className="insp-note">
-          {shape
-            ? construct
-              ? "Each shade is one stroke from the generator. Overlaps merge into a single outline."
-              : "The exact outline at this weight, interpolated live."
-            : "Accented glyphs are composites of the base letter and a mark."}
+          {shape ? (construct ? t.constructionNote : t.outlineNote) : t.compositeNote}
         </p>
       </aside>
     </div>

@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { Family, WEIGHTS, weightName } from "./data";
+import { Family, WEIGHTS } from "./data";
+import { localizedWeight, useLanguage } from "./i18n";
 
 interface Props {
   family: Family;
@@ -9,6 +10,8 @@ interface Props {
 
 /** Nine weights that double as a slider: drag across them for any value. */
 export default function WeightRamp({ family, weight, onWeight }: Props) {
+  const { language, t } = useLanguage();
+  const weightLabel = localizedWeight(weight, language);
   const ref = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
 
@@ -26,7 +29,7 @@ export default function WeightRamp({ family, weight, onWeight }: Props) {
   return (
     <div className="ramp-wrap">
       <div className="ramp-label">
-        <span className="ramp-name">{weightName(weight)}</span>
+        <span className="ramp-name">{weightLabel}</span>
         <span className="ramp-num">{weight}</span>
       </div>
       <div
@@ -34,11 +37,11 @@ export default function WeightRamp({ family, weight, onWeight }: Props) {
         className="ramp"
         role="slider"
         tabIndex={0}
-        aria-label="Weight"
+        aria-label={t.weight}
         aria-valuemin={100}
         aria-valuemax={900}
         aria-valuenow={weight}
-        aria-valuetext={`${weightName(weight)} ${weight}`}
+        aria-valuetext={`${weightLabel} ${weight}`}
         style={{ fontFamily: `"${family.name}"` }}
         onPointerDown={(e) => {
           dragging.current = true;
@@ -63,12 +66,12 @@ export default function WeightRamp({ family, weight, onWeight }: Props) {
           }
         }}
       >
-        {WEIGHTS.map(([w, n]) => (
+        {WEIGHTS.map(([w]) => (
           <span
             key={w}
             className={"ramp-cell" + (w === nearest ? " near" : "")}
             style={{ fontWeight: w }}
-            title={`${n} ${w}`}
+            title={`${localizedWeight(w, language)} ${w}`}
             onDoubleClick={() => onWeight(w)}
           >
             Aa

@@ -461,7 +461,7 @@ a {
   transition: background-color 300ms var(--ease);
 }
 
-/* info and theme sit beside the wordmark as one compact dock */
+/* info, theme and language controls sit beside the wordmark */
 .dock {
   display: flex;
   align-items: center;
@@ -496,6 +496,34 @@ a {
   bottom: 6px;
   width: 1px;
   background: var(--line-2);
+}
+
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 20px;
+  margin-left: 2px;
+  padding-left: 5px;
+  border-left: 1px solid var(--line-2);
+}
+
+.language-option {
+  min-width: 25px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.language-option:hover,
+.language-option.on {
+  background: var(--bg-2);
+  color: var(--ink);
 }
 
 /* the half moon turns over with the theme */
@@ -588,7 +616,8 @@ a {
   position: absolute;
   top: calc(100% + 12px);
   left: -6px;
-  width: 232px;
+  width: 290px;
+  max-width: calc(100vw - 32px);
   padding: 14px 14px 12px;
   border-radius: 14px;
   background: var(--card);
@@ -606,10 +635,20 @@ a {
 }
 
 .info-lead {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 13px;
   line-height: 1.45;
   color: var(--ink);
+}
+
+.info-note {
+  margin: 0 0 12px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .info-keys {
@@ -1350,6 +1389,14 @@ a {
   color: var(--muted);
   font-size: 12px;
   padding-top: 6px;
+}
+
+.coverage-hint {
+  flex: none;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 /* ------------------------------------------------------------- text view */
