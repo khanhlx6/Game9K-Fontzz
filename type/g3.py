@@ -11,7 +11,7 @@ d = ImageDraw.Draw(img)
 y = 10
 for w in ws:
     f = ImageFont.truetype(vf, size)
-    f.set_variation_by_axes([w])
+    f.set_variation_by_axes([w, 0, 14])
     for ln in lines:
         d.text((20, y), "  ".join(ln) if False else " ".join(ln), fill=0, font=f)
         y += lh

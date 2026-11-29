@@ -1,10 +1,11 @@
 """Combining marks, accented composites and extra Latin letters."""
 import math
+import unicodedata
 from core import (Glyph, Path, rect, oval, H, V, D, lerp, T_rot180, T_translate, add, sub, mul,
                   norm, poly, cap_round)
 from parts import (vstem, hstem, stroke, dot_shape, cut_line, arc_stroke, ring, is_round, dquad,
                    slant_w, vee)
-from glyphs import glyph, composite, sb, new
+from glyphs import glyph, composite, sb, new, REG, COMP
 import lc
 import uc
 import punct
@@ -208,6 +209,52 @@ def m_ogonek(F, case):
     return g
 
 
+@mark("hookabovecomb", 0x309)
+def m_hookabove(F, case):
+    """Vietnamese hỏi tone: a compact curved hook above the vowel."""
+    g = Glyph("hookabovecomb")
+    y0 = mark_base(F, case)
+    h = mark_h(F, case) * 0.78
+    t = mk_t(F) * 0.72
+    w = max(F.xh * 0.22, t * 2.3)
+    p = Path((-w * 0.38, y0))
+    p.C((-w * 0.34, y0 + h * 0.62), (-w * 0.10, y0 + h), (w * 0.28, y0 + h))
+    p.C((w * 0.60, y0 + h), (w * 0.67, y0 + h * 0.55), (w * 0.40, y0 + h * 0.29))
+    p.L((w * 0.40 - t * 0.60, y0 + h * 0.27))
+    p.C((w * 0.48, y0 + h * 0.44), (w * 0.44, y0 + h * 0.66), (w * 0.24, y0 + h * 0.66))
+    p.C((w * 0.02, y0 + h * 0.66), (-w * 0.12, y0 + h * 0.40), (-w * 0.13, y0))
+    g.add(p)
+    return g
+
+
+@mark("dotbelowcomb", 0x323)
+def m_dotbelow(F, case):
+    """Vietnamese nặng tone: a style-matched dot below the baseline."""
+    g = Glyph("dotbelowcomb")
+    w = F.dotw * F.get("mk_dot", 0.88)
+    cy = -F.T * 0.5 - w * 0.5
+    g.add(dot_shape(F, 0, cy, w))
+    return g
+
+
+@mark("horncomb", 0x31B)
+def m_horn(F, case):
+    """The attached right-rising horn used by ơ/ư and their capitals."""
+    g = Glyph("horncomb")
+    S = F.SU if case else F.S
+    t = max(S * 0.82, mk_t(F) * 0.72)
+    w = max(t * 1.05, F.xh * 0.12)
+    h = max(t * 0.86, F.xh * 0.11)
+    p = Path((0, -t * 0.5))
+    p.C((w * 0.06, h * 0.34), (w * 0.22, h * 0.82), (w * 0.52, h))
+    p.C((w * 0.77, h * 1.06), (w * 0.98, h * 0.82), (w, h * 0.58))
+    p.L((w - t * 0.08, h * 0.36))
+    p.C((w * 0.75, h * 0.53), (w * 0.61, h * 0.66), (w * 0.47, h * 0.61))
+    p.C((w * 0.23, h * 0.53), (w * 0.15, h * 0.17), (0, t * 0.5))
+    g.add(p)
+    return g
+
+
 # ---------------------------------------------------------------- composites
 
 def center(g):
@@ -227,6 +274,7 @@ ACC = {
     "tilde": "tildecomb", "dieresis": "dieresiscomb", "ring": "ringcomb", "caron": "caroncomb",
     "macron": "macroncomb", "breve": "brevecomb", "dotaccent": "dotaccentcomb",
     "hungarumlaut": "hungarumlautcomb", "cedilla": "cedillacomb", "ogonek": "ogonekcomb",
+    "hookabove": "hookabovecomb", "dotbelow": "dotbelowcomb", "horn": "horncomb",
 }
 
 ACCENTED = [
@@ -318,6 +366,156 @@ def make_accented(name, base, acc, uni):
 
 for (n, b, a, u) in ACCENTED:
     make_accented(n, b, a, u)
+
+
+# Vietnamese uses two simultaneous above marks for shaped vowels (breve, circumflex,
+# or horn plus a lexical tone). Keep the shaped letter as a component and place the
+# tone above its actual top; this also gives the same contour structure in every master.
+VN_VOWELS = "AaĂăÂâEeÊêIiOoÔôƠơUuƯưYy"
+VN_TONES = ((0x300, "grave"), (0x301, "acute"), (0x309, "hookabove"),
+            (0x303, "tilde"), (0x323, "dotbelow"))
+VN_SHAPES = {0x306: "breve", 0x302: "circumflex", 0x31B: "horn"}
+VN_TONE_MARKS = {"grave": "gravecomb", "acute": "acutecomb", "hookabove": "hookabovecomb",
+                 "tilde": "tildecomb", "dotbelow": "dotbelowcomb"}
+
+
+def component_bounds(g, gs, dx=0, dy=0, scale=1):
+    """Bounds including nested components, in the composite's coordinate space."""
+    boxes = []
+    b = g.bounds()
+    if b is not None:
+        boxes.append((b[0] * scale + dx, b[1] * scale + dy,
+                      b[2] * scale + dx, b[3] * scale + dy))
+    for c in g.comps:
+        cs = c[3] if len(c) > 3 else 1.0
+        boxes.append(component_bounds(gs[c[0]], gs, dx + c[1] * scale,
+                                      dy + c[2] * scale, scale * cs))
+    boxes = [b for b in boxes if b is not None]
+    if not boxes:
+        return None
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+def vn_root(base):
+    """Return the root glyph, structural mark, and Adobe-style composite name."""
+    parts = unicodedata.normalize("NFD", base)
+    root = parts[0]
+    mark_cp = next((ord(c) for c in parts[1:] if ord(c) in VN_SHAPES), None)
+    root_glyph = "dotlessi" if root == "i" else root
+    name_root = root
+    shape = VN_SHAPES.get(mark_cp)
+    stem = name_root + (shape if shape else "")
+    return root_glyph, shape, stem
+
+
+def vn_horn_offset(F, base, root_name, gs):
+    """Attach the horn to the upper-right terminal of o/O or u/U."""
+    root = gs[root_name]
+    b = component_bounds(root, gs)
+    case = base.isupper()
+    stem = F.SU if case else F.S
+    cap_or_xh = F.cap if case else F.xh
+    yfactor = 0.80 if base.lower() == "o" else 0.93
+    return b[2] - stem * 0.22, cap_or_xh * yfactor
+
+
+def make_vn_base(base, uni, name, root_name, shape):
+    def fn(F, gs):
+        root = gs[root_name]
+        g = Glyph(name)
+        g.comps.append((root_name, 0, 0))
+        g.width = root.width
+        if shape:
+            mname = ACC[shape]
+            if shape == "horn":
+                x, y = vn_horn_offset(F, base, root_name, gs)
+                mb = component_bounds(gs[mname], gs)
+                g.width = max(g.width, x + mb[2] + sb(F, "S", base.isupper()))
+            else:
+                x, y = top_x(gs, root_name), 0
+            g.comps.append((mname + (".case" if base.isupper() and mname not in
+                                     ("cedillacomb", "ogonekcomb") else ""), x, y))
+        return g
+    composite(name, uni)(fn)
+
+
+def make_vn_toned(base, tone, uni, name, base_name, root_name):
+    def fn(F, gs):
+        shaped = bool(vn_root(base)[1])
+        case = base.isupper()
+        root = gs[root_name]
+        base_g = gs[base_name] if shaped else root
+        g = Glyph(name)
+        g.comps.append((base_name if shaped else root_name, 0, 0))
+        g.width = base_g.width
+        mark_name = VN_TONE_MARKS[tone]
+        if tone == "dotbelow":
+            x, y = top_x(gs, root_name), 0
+        else:
+            x = top_x(gs, root_name)
+            mark_box = component_bounds(gs[mark_name + (".case" if case else "")], gs)
+            if shaped:
+                base_box = component_bounds(base_g, gs)
+                gap = max(12, (F.SU if case else F.S) * 0.18)
+                y = base_box[3] + gap - mark_box[1]
+            else:
+                y = 0
+        g.comps.append((mark_name + (".case" if case else ""), x, y))
+        return g
+    composite(name, uni)(fn)
+
+
+# First add the four Vietnamese horned base letters, then all missing precomposed
+# tone forms. Existing grave/acute/circumflex/tilde mappings are reused unchanged.
+_vn_base_names = {}
+_existing_unicodes = {u for u, _ in REG.values() if isinstance(u, int)}
+_existing_unicodes.update(u for u, _ in COMP.values() if isinstance(u, int))
+for _base in VN_VOWELS:
+    _root, _shape, _stem = vn_root(_base)
+    _base_name = _stem
+    _vn_base_names[_base] = (_base_name, _root, _shape)
+    if ord(_base) not in _existing_unicodes:
+        make_vn_base(_base, ord(_base), _base_name, _root, _shape)
+        _existing_unicodes.add(ord(_base))
+
+for _base in VN_VOWELS:
+    _base_name, _root, _shape = _vn_base_names[_base]
+    for _tone_cp, _tone in VN_TONES:
+        _char = unicodedata.normalize("NFC", _base + chr(_tone_cp))
+        if len(_char) != 1 or ord(_char) in _existing_unicodes:
+            continue
+        _name = _base_name + _tone
+        make_vn_toned(_base, _tone, ord(_char), _name, _base_name, _root)
+        _existing_unicodes.add(ord(_char))
+
+
+def vietnamese_ccmp_feature():
+    """Compose NFD Vietnamese input into the same precomposed glyphs as NFC text."""
+    available = set(REG) | set(COMP)
+    shaped_tones = []
+    simple_tones = []
+    shaped_bases = []
+    for base in VN_VOWELS:
+        root, shape, stem = vn_root(base)
+        if shape:
+            shape_mark = ACC[shape]
+            for _, tone in VN_TONES:
+                target = stem + tone
+                if target not in available:
+                    continue
+                tone_mark = VN_TONE_MARKS[tone]
+                shaped_tones.append("  sub %s %s %s by %s;" % (root, shape_mark, tone_mark, target))
+                shaped_tones.append("  sub %s %s by %s;" % (stem, tone_mark, target))
+            if stem in available:
+                shaped_bases.append("  sub %s %s by %s;" % (root, shape_mark, stem))
+        else:
+            for _, tone in VN_TONES:
+                target = stem + tone
+                if target in available:
+                    simple_tones.append("  sub %s %s by %s;" % (root, VN_TONE_MARKS[tone], target))
+    lines = shaped_tones + simple_tones + shaped_bases
+    return "feature ccmp {\n%s\n} ccmp;\n" % "\n".join(lines) if lines else ""
 
 
 # caron alternates that use an apostrophe-like mark

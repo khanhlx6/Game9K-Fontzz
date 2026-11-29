@@ -6,7 +6,7 @@ size = int(sys.argv[5]) if len(sys.argv)>5 else 360
 img = Image.new("L", (2400, len(ws)*int(size*1.3)+40), 255)
 d = ImageDraw.Draw(img)
 for i,w in enumerate(ws):
-    f = ImageFont.truetype(vf, size); f.set_variation_by_axes([w])
+    f = ImageFont.truetype(vf, size); f.set_variation_by_axes([w, 0, 14])
     y = 20 + i*int(size*1.3)
     # guides
     asc = size*0.95

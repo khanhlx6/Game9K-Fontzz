@@ -141,52 +141,64 @@ def release(key):
     shutil.copy(vf, os.path.join(pkg, "variable", os.path.basename(vf)))
     f = TTFont(vf)
     f.flavor = "woff2"
-    wv = os.path.join(pkg, "web", "%s[wght].woff2" % name)
+    variable_file = "%s[wght,ital,opsz].woff2" % name
+    wv = os.path.join(pkg, "web", variable_file)
     f.save(wv)
-    for w, wn in WEIGHTS.items():
-        vfont = TTFont(vf)
-        inst = instancer.instantiateVariableFont(vfont, {"wght": w}, overlap=OverlapMode.REMOVE,
-                                                 updateFontNames=False)
-        # names
-        nt = inst["name"]
-        fam_name = name if wn in ("Regular",) else "%s %s" % (name, wn)
-        style = "Regular"
-        if wn == "Bold":
-            fam_name, style = name, "Bold"
-        for rec in list(nt.names):
-            if rec.nameID in (1, 2, 3, 4, 6, 16, 17, 25):
-                nt.removeNames(nameID=rec.nameID)
-        nt.setName(fam_name, 1, 3, 1, 0x409)
-        nt.setName(style, 2, 3, 1, 0x409)
-        nt.setName("%s-%s;fontzz" % (name, wn), 3, 3, 1, 0x409)
-        nt.setName("%s %s" % (name, wn), 4, 3, 1, 0x409)
-        nt.setName("%s-%s" % (name, wn), 6, 3, 1, 0x409)
-        nt.setName(name, 16, 3, 1, 0x409)
-        nt.setName(wn, 17, 3, 1, 0x409)
-        inst["OS/2"].usWeightClass = w
-        sel = inst["OS/2"].fsSelection & ~0b1100001  # clear italic/bold/regular
-        if wn == "Bold":
-            sel |= 0b100000
-            inst["head"].macStyle = 1
-        elif wn == "Regular":
-            sel |= 0b1000000
-            inst["head"].macStyle = 0
-        else:
-            inst["head"].macStyle = 0
-        inst["OS/2"].fsSelection = sel | (1 << 7)
-        for t in ("STAT",):
-            if t in inst:
-                del inst[t]
-        sp = os.path.join(pkg, "static", "%s-%s.ttf" % (name, wn))
-        inst.save(sp)
+    italic_angle = spec.get("italic_slant", max(11, spec.get("slant", 0)))
+    for ital in (0, 1):
+        for w, wn in WEIGHTS.items():
+            vfont = TTFont(vf)
+            inst = instancer.instantiateVariableFont(
+                vfont, {"wght": w, "ital": ital, "opsz": 14},
+                overlap=OverlapMode.REMOVE, updateFontNames=False,
+            )
+            nt = inst["name"]
+            fam_name = name if wn in ("Regular", "Bold") else "%s %s" % (name, wn)
+            if wn == "Bold":
+                style = "Bold Italic" if ital else "Bold"
+            elif wn == "Regular":
+                style = "Italic" if ital else "Regular"
+            else:
+                style = "Italic" if ital else "Regular"
+            full_name = "%s %s%s" % (name, wn, " Italic" if ital else "")
+            ps_name = "%s-%s%s" % (name, wn, "-Italic" if ital else "")
+            for rec in list(nt.names):
+                if rec.nameID in (1, 2, 3, 4, 6, 16, 17, 25):
+                    nt.removeNames(nameID=rec.nameID)
+            nt.setName(fam_name, 1, 3, 1, 0x409)
+            nt.setName(style, 2, 3, 1, 0x409)
+            nt.setName("%s;fontzz" % ps_name, 3, 3, 1, 0x409)
+            nt.setName(full_name, 4, 3, 1, 0x409)
+            nt.setName(ps_name, 6, 3, 1, 0x409)
+            nt.setName(fam_name, 16, 3, 1, 0x409)
+            nt.setName(style, 17, 3, 1, 0x409)
+            inst["OS/2"].usWeightClass = w
+            sel = inst["OS/2"].fsSelection & ~0b1100001  # clear italic/bold/regular
+            if wn == "Bold":
+                sel |= 1 << 5
+            elif wn == "Regular" and not ital:
+                sel |= 1 << 6
+            if ital:
+                sel |= 1
+            inst["OS/2"].fsSelection = sel | (1 << 7)
+            inst["head"].macStyle = (1 if wn == "Bold" else 0) | (2 if ital else 0)
+            inst["post"].italicAngle = -(italic_angle if ital else spec.get("slant", 0))
+            if "STAT" in inst:
+                del inst["STAT"]
+            suffix = "-Italic" if ital else ""
+            sp = os.path.join(pkg, "static", "%s-%s%s.ttf" % (name, wn, suffix))
+            inst.save(sp)
     with open(os.path.join(pkg, "OFL.txt"), "w") as fh:
         fh.write(OFL.format(name=name))
     with open(os.path.join(pkg, "README.txt"), "w") as fh:
-        fh.write("%s by fontzz\n\nvariable/  one file, every weight from 100 to 900\n"
-                 "static/    nine fixed weights (Thin to Black)\nweb/       WOFF2 for the web\n\n"
-                 "CSS:\n@font-face {\n  font-family: \"%s\";\n  src: url(\"%s[wght].woff2\") "
-                 "format(\"woff2\");\n  font-weight: 100 900;\n  font-display: swap;\n}\n"
-                 % (name, name, name))
+        fh.write("%s by fontzz\n\nvariable/  one file with wght (100-900), ital (0-1) and opsz (8-72)\n"
+                 "static/    nine upright weights and nine italic weights\n"
+                 "web/       variable WOFF2 for the web\n\n"
+                 "CSS:\n@font-face {\n  font-family: \"%s\";\n  src: url(\"%s[wght,ital,opsz].woff2\") "
+                 "format(\"woff2\");\n  font-weight: 100 900;\n  font-style: normal;\n  font-display: swap;\n}\n"
+                 "@font-face {\n  font-family: \"%s\";\n  src: url(\"%s[wght,ital,opsz].woff2\") "
+                 "format(\"woff2\");\n  font-weight: 100 900;\n  font-style: italic;\n  font-display: swap;\n}\nbody { font-optical-sizing: auto; }\n"
+                 % (name, name, name, name, name))
     # site assets
     os.makedirs(os.path.join(SITE, "fonts"), exist_ok=True)
     os.makedirs(os.path.join(SITE, "downloads"), exist_ok=True)
@@ -206,17 +218,25 @@ def release(key):
 
 def bundle():
     """fontzz-all.zip: every released family package in one download."""
+    packages = [(key, spec, os.path.join(build.OUT, key, "pkg", spec["name"]))
+                for key, spec in FAMILIES.items()]
+    missing = [spec["name"] for _, spec, pkg in packages if not os.path.isdir(pkg)]
+    if missing:
+        raise SystemExit("missing packages for %s; release all families before bundling" % ", ".join(missing))
     zp = os.path.join(SITE, "downloads", "fontzz-all.zip")
-    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-        for key, spec in FAMILIES.items():
-            name = spec["name"]
-            pkg = os.path.join(build.OUT, key, "pkg", name)
-            if not os.path.isdir(pkg):
-                raise SystemExit("missing package for %s, release it first" % name)
-            for root, _, files in os.walk(pkg):
-                for fn in files:
-                    full = os.path.join(root, fn)
-                    z.write(full, os.path.join("fontzz", name, os.path.relpath(full, pkg)))
+    tmp = zp + ".tmp"
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for _, spec, pkg in packages:
+                name = spec["name"]
+                for root, _, files in os.walk(pkg):
+                    for fn in files:
+                        full = os.path.join(root, fn)
+                        z.write(full, os.path.join("fontzz", name, os.path.relpath(full, pkg)))
+        os.replace(tmp, zp)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     print("bundled", len(FAMILIES), "families,", os.path.getsize(zp) // 1024, "KB")
 
 
@@ -224,4 +244,8 @@ if __name__ == "__main__":
     keys = sys.argv[1:] or list(FAMILIES)
     for k in keys:
         release(k)
-    bundle()
+    if all(os.path.isdir(os.path.join(build.OUT, key, "pkg", spec["name"]))
+           for key, spec in FAMILIES.items()):
+        bundle()
+    else:
+        print("bundle skipped; release all families to rebuild it")

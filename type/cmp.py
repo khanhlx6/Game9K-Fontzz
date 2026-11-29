@@ -9,7 +9,7 @@ FAMS = ["halden", "rondel", "tessera", "alder", "mallow", "strata", "plaza", "ve
 def row(d, vf, text, w, size, y, x0=230):
     face = hb.Face(hb.Blob.from_file_path(vf))
     f = ImageFont.truetype(vf, size)
-    f.set_variation_by_axes([w])
+    f.set_variation_by_axes([w, 0, 14])
     font = hb.Font(face)
     font.set_variations({"wght": w})
     buf = hb.Buffer()
@@ -34,7 +34,7 @@ if __name__ == "__main__":
     lab = ImageFont.load_default(size=26)
     for i, k in enumerate(fams):
         N = k[0].upper() + k[1:]
-        vf = f"{extra or 'out'}/{k}/{N}[wght].ttf"
+        vf = f"{extra or 'out'}/{k}/{N}[wght,ital,opsz].ttf"
         d.text((20, 20 + i * lh + 30), N, fill=120, font=lab)
         row(d, vf, text, w, size, 20 + i * lh, 200)
     img.save(out)
