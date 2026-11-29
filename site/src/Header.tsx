@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ALL_ZIP, COUNT, Family, agentPromptAll, fallback } from "./data";
 import { Theme } from "./App";
 import AgentButton from "./AgentButton";
+import BuiltBy from "./BuiltBy";
 import Credit from "./Credit";
 import { format, useLanguage } from "./i18n";
 
@@ -161,6 +162,7 @@ export default function Header({ family, home, theme, onTheme, onHome, preview, 
             </a>
           </div>
         )}
+        <BuiltBy className="header-builder" />
       </div>
     </header>
   );
