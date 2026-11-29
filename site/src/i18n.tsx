@@ -86,6 +86,8 @@ interface Messages {
   outlineNote: string;
   compositeNote: string;
   builtBy: string;
+  footerTagline: string;
+  footerResources: string;
   and: string;
   giveToAgent: string;
   promptCopied: string;
@@ -208,6 +210,8 @@ const messages: Record<Language, Messages> = {
     outlineNote: "The exact outline at this weight, interpolated live.",
     compositeNote: "Accented glyphs are composites of the base letter and a mark.",
     builtBy: "Built by",
+    footerTagline: "36 variable type families, free under the SIL Open Font License.",
+    footerResources: "Fontzz resources",
     and: "and",
     giveToAgent: "Give to your agent",
     promptCopied: "Prompt copied",
@@ -328,6 +332,8 @@ const messages: Record<Language, Messages> = {
     outlineNote: "Đường viền chính xác tại độ đậm này, được nội suy trực tiếp.",
     compositeNote: "Ký tự có dấu được ghép từ chữ cái gốc và dấu.",
     builtBy: "Được tạo bởi",
+    footerTagline: "36 bộ font biến thiên, miễn phí theo giấy phép SIL Open Font License.",
+    footerResources: "Tài nguyên Fontzz",
     and: "và",
     giveToAgent: "Gửi cho trợ lý lập trình",
     promptCopied: "Đã sao chép hướng dẫn",

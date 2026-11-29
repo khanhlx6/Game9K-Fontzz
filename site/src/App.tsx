@@ -3,6 +3,7 @@ import { FAMILIES, Family, FamilyKey, GROUPS, Group } from "./data";
 import Tile from "./Tile";
 import Detail from "./Detail";
 import Header from "./Header";
+import Footer from "./Footer";
 import WeightRamp from "./WeightRamp";
 import Credit from "./Credit";
 import { useLanguage } from "./i18n";
@@ -298,6 +299,7 @@ export default function App() {
           <Credit family={focusFamily} className="credit-foot" />
         </>
       )}
+      <Footer />
       <div className={"toast" + (toast ? " show" : "")} role="status" aria-live="polite">
         {toast}
       </div>
