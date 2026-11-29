@@ -6,9 +6,10 @@ MASTERS = [("Thin", 100), ("Regular", 400), ("Black", 900)]
 class F:
     """A family resolved at one master."""
 
-    def __init__(self, spec, mi):
+    def __init__(self, spec, mi, opsz=14):
         self.spec = spec
         self.mi = mi
+        self.opsz = opsz
         self.master_name, self.wght = MASTERS[mi]
 
     def __getattr__(self, key):
@@ -17,7 +18,28 @@ class F:
             raise AttributeError(key)
         v = spec[key]
         if isinstance(v, tuple) and len(v) == 3:
-            return v[self.__dict__["mi"]]
+            v = v[self.__dict__["mi"]]
+        # A genuine design-size response: small text gets stronger strokes, larger
+        # counters and a slightly more generous x-height; display sizes refine that.
+        opsz = self.__dict__.get("opsz", 14)
+        if isinstance(v, (int, float)) and opsz != 14:
+            if opsz < 14:
+                t = (14 - opsz) / 6
+                factors = {"S": 1 + 0.01 * t, "T": 1 + 0.01 * t,
+                           "SU": 1 + 0.01 * t, "TU": 1 + 0.01 * t,
+                           "dotw": 1 + 0.01 * t, "dot_w": 1 + 0.01 * t,
+                           "dot": 1 + 0.01 * t, "xh": 1 + 0.005 * t,
+                           "n_c": 1 + 0.0075 * t, "sb": 1 + 0.005 * t,
+                           "sbU": 1 + 0.005 * t, "space_w": 1 + 0.005 * t}
+            else:
+                t = (opsz - 14) / 58
+                factors = {"S": 1 - 0.025 * t, "T": 1 - 0.025 * t,
+                           "SU": 1 - 0.025 * t, "TU": 1 - 0.025 * t,
+                           "dotw": 1 - 0.025 * t, "dot_w": 1 - 0.025 * t,
+                           "dot": 1 - 0.025 * t, "xh": 1 - 0.01 * t,
+                           "n_c": 1 - 0.015 * t, "sb": 1 - 0.01 * t,
+                           "sbU": 1 - 0.01 * t, "space_w": 1 - 0.01 * t}
+            v *= factors.get(key, 1)
         return v
 
     def get(self, key, default=None):
@@ -403,7 +425,7 @@ TOPSY = fam(
 TEMPO = fam(
     name="Tempo",
     style_note="Slanted grotesque",
-    slant=11,
+    slant=11, italic_slant=16,
     xh=540, cap=710, asc=750, desc=-210,
     S=(20, 84, 188), T=(18, 72, 150), SU=(22, 88, 198), TU=(20, 76, 160),
     term="angled", term_pen=70, term_mix=(0.3, 0.25, 0.1), hook_term="angled", arm_cut=70,

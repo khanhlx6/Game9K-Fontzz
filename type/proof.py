@@ -21,7 +21,7 @@ def proof(vf, lines, out, size=110, weights=(100, 200, 300, 400, 500, 600, 700, 
     small = ImageFont.load_default()
     for i, (w, text) in enumerate(rows):
         f = ImageFont.truetype(vf, size)
-        f.set_variation_by_axes([w])
+        f.set_variation_by_axes([w, 0, 14])
         font = hb.Font(face)
         font.set_variations({"wght": w})
         buf = hb.Buffer()

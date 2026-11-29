@@ -116,11 +116,24 @@ def monospace(f, g, mw, gs=None):
     g.width = W
 
 
-def make_glyphs(spec, mi, names=None):
-    f = F(spec, mi)
+def slant_glyphs(gs, angle):
+    """Shear outlines and component offsets consistently for an italic master."""
+    if not angle:
+        return
+    t = __import__("math").tan(__import__("math").radians(angle))
+    for g in gs.values():
+        g.apply(lambda p: (p[0] + p[1] * t, p[1]))
+        if g.comps:
+            g.comps = [(c[0], c[1] + c[2] * t, c[2]) + tuple(c[3:]) for c in g.comps]
+
+
+def make_glyphs(spec, mi, names=None, slant=None, opsz=14):
+    f = F(spec, mi, opsz)
+    slant = f.get("slant", 0) if slant is None else slant
     if spec.get("pixel_src"):
         import pixel
         gs = pixel.make(spec, f)
+        slant_glyphs(gs, slant)
         return f, (gs if names is None else {k: v for k, v in gs.items() if k in names})
     out = {}
     want = names
@@ -136,11 +149,6 @@ def make_glyphs(spec, mi, names=None):
         g.uni = uni
         finish(g)
         out[name] = g
-    slant = f.get("slant")
-    if slant:
-        t = __import__("math").tan(__import__("math").radians(slant))
-        for name in names:
-            out[name].apply(lambda p: (p[0] + p[1] * t, p[1]))
     mono = f.get("mono")
     if mono:
         for name in names:
@@ -159,17 +167,21 @@ def make_glyphs(spec, mi, names=None):
         if mono:
             monospace(f, g, mono, out)
         out[name] = g
+    slant_glyphs(out, slant)
     if want is not None:
         return f, {k: v for k, v in out.items() if k in want}
     return f, out
 
 
-def build_master(spec, mi):
-    f, gs = make_glyphs(spec, mi)
+def build_master(spec, mi, ital=0, opsz=14):
+    base_slant = spec.get("slant", 0)
+    italic_slant = spec.get("italic_slant", max(11, base_slant))
+    angle = base_slant if not ital else italic_slant
+    f, gs = make_glyphs(spec, mi, slant=angle, opsz=opsz)
     ufo = ufoLib2.Font()
     info = ufo.info
     info.familyName = spec["name"]
-    info.styleName = MASTERS[mi][0]
+    info.styleName = MASTERS[mi][0] + (" Italic" if ital else "")
     info.unitsPerEm = spec["upm"]
     info.ascender = spec["asc"]
     info.descender = spec["desc"]
@@ -203,8 +215,8 @@ def build_master(spec, mi):
     # .notdef
     nd = ufo.newGlyph(".notdef")
     nd.width = f.get("mono") or 560
-    if f.get("slant"):
-        info.italicAngle = -f.slant
+    if angle:
+        info.italicAngle = -angle
     if f.get("mono"):
         info.postscriptIsFixedPitch = True
         info.openTypeOS2Panose = [2, 11, 5, 9, 0, 0, 0, 0, 0, 0]
@@ -245,41 +257,57 @@ def build_family(key, statics=True):
     shutil.rmtree(fdir, ignore_errors=True)
     os.makedirs(fdir)
     doc = DesignSpaceDocument()
-    ax = AxisDescriptor()
-    ax.tag, ax.name, ax.minimum, ax.default, ax.maximum = "wght", "Weight", 100, 400, 900
-    doc.addAxis(ax)
-    masters = []
+    axes = (("wght", "Weight", 100, 400, 900),
+            ("ital", "Italic", 0, 0, 1),
+            ("opsz", "Optical Size", 8, 14, 72))
+    for tag, axis_name, minimum, default, maximum in axes:
+        ax = AxisDescriptor()
+        ax.tag, ax.name, ax.minimum, ax.default, ax.maximum = tag, axis_name, minimum, default, maximum
+        doc.addAxis(ax)
+
+    masters = {}
     for mi, (sname, w) in enumerate(MASTERS):
-        ufo, f, gs = build_master(spec, mi)
-        masters.append((ufo, f, gs))
+        for ital in (0, 1):
+            for opsz in (8, 14, 72):
+                ufo, f, gs = build_master(spec, mi, ital, opsz)
+                masters[(mi, ital, opsz)] = (ufo, f, gs)
+    master_list = list(masters.values())
     if not spec.get("mono") and not spec.get("pixel_src"):
         import kern
-        kern.apply(spec, masters)
+        kern.apply(spec, master_list)
     try:
         import features
-        fea = features.build(spec, masters)
+        fea = features.build(spec, master_list)
     except ImportError:
         fea = ""
-    for mi, (sname, w) in enumerate(MASTERS):
-        ufo = masters[mi][0]
+    if "marks" in sys.modules:
+        fea = fea + "\n" + sys.modules["marks"].vietnamese_ccmp_feature()
+
+    for (mi, ital, opsz), (ufo, f, gs) in masters.items():
+        sname, w = MASTERS[mi]
+        style = sname + (" Italic" if ital else "")
         ufo.features.text = fea
-        p = os.path.join(fdir, "%s-%s.ufo" % (name, sname))
+        suffix = "-Italic" if ital else ""
+        p = os.path.join(fdir, "%s-%s%s-opsz%d.ufo" % (name, sname, suffix, opsz))
         ufo.save(p, overwrite=True)
         s = SourceDescriptor()
         s.path = p
-        s.location = {"Weight": w}
+        s.name = "%s-%s%s-opsz%d" % (name, sname, suffix, opsz)
+        s.location = {"Weight": w, "Italic": ital, "Optical Size": opsz}
         s.familyName = name
-        s.styleName = sname
+        s.styleName = style
         doc.addSource(s)
-    for w, wn in WEIGHT_NAMES.items():
-        i = InstanceDescriptor()
-        i.familyName = name
-        i.styleName = wn
-        i.location = {"Weight": w}
-        doc.addInstance(i)
+
+    for ital in (0, 1):
+        for w, wn in WEIGHT_NAMES.items():
+            i = InstanceDescriptor()
+            i.familyName = name
+            i.styleName = ("Italic" if wn == "Regular" else wn + " Italic") if ital else wn
+            i.location = {"Weight": w, "Italic": ital, "Optical Size": 14}
+            doc.addInstance(i)
     dsp = os.path.join(fdir, name + ".designspace")
     doc.write(dsp)
-    vf = os.path.join(fdir, "%s[wght].ttf" % name)
+    vf = os.path.join(fdir, "%s[wght,ital,opsz].ttf" % name)
     r = subprocess.run([os.path.join(HERE, "..", ".venv", "bin", "fontmake"), "-m", dsp, "-o",
                         "variable", "--output-path", vf, "--no-production-names"],
                        capture_output=True, text=True)

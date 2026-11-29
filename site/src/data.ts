@@ -464,7 +464,7 @@ export const FAMILIES: Family[] = LIST.map((f) => ({ ...f, group: GROUP_OF[f.key
   (a, b) => GROUPS.findIndex(([g]) => g === a.group) - GROUPS.findIndex(([g]) => g === b.group),
 );
 
-export const GLYPH_COUNT = 285;
+export const GLYPH_COUNT = 386;
 
 export const WEIGHTS: [number, string][] = [
   [100, "Thin"],
@@ -491,8 +491,12 @@ export const SAMPLES = [
 export const BASIC =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@?!$%#*()[]{}/\\|.,:;-_+=<>^~'\"`·";
 
-export const EXTENDED =
-  "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćČčĎďĐđĒēĖėĘęĚěĞğĪīİıĽľŁłŃńŇňŌōŐőŒœŔŕŘřŚśŞşŠšŤťŪūŮůŰűŸŹźŻżŽž¡¿«»‹›“”‘’„‚…·•°±×÷€£¥¢©®™§←→↑↓";
+export const VIETNAMESE =
+  "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĨĩŨũƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ";
+
+export const EXTENDED = Array.from(new Set(
+  "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćČčĎďĐđĒēĖėĘęĚěĞğĪīİıĽľŁłŃńŇňŌōŐőŒœŔŕŘřŚśŞşŠšŤťŪūŮůŰűŸŹźŻżŽž¡¿«»‹›“”‘’„‚…·•°±×÷€£¥¢©®™§←→↑↓" + VIETNAMESE,
+)).join("");
 
 export const isMono = (f: Family) => /monospace/i.test(f.kind);
 export const isSerif = (f: Family) => !isMono(f) && /serif|didone|slab|clarendon/i.test(f.kind) && !/sans/i.test(f.kind);
@@ -531,9 +535,17 @@ function steps(name: string, file: string, url: string, stack: string): string {
   font-family: "${name}";
   src: url("/fonts/${file}") format("woff2");
   font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
 }
-body { font-family: "${name}", ${stack}; }
+@font-face {
+  font-family: "${name}";
+  src: url("/fonts/${file}") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+body { font-family: "${name}", ${stack}; font-optical-sizing: auto; }
 
    Tailwind v3: keep the @font-face rule (no body rule needed) and in tailwind.config set
    theme.extend.fontFamily.sans to ["${name}", ...defaultTheme.fontFamily.sans] (import defaultTheme from "tailwindcss/defaultTheme"), since extend replaces the default stack.
@@ -545,7 +557,7 @@ body { font-family: "${name}", ${stack}; }
 
 /** Prompt for one family. The agent downloads the font itself, so the button only copies. */
 export function agentPrompt(f: Family): string {
-  return `Install the ${f.name} typeface from fontzz (${SITE_URL}) in this project and make it the main font. It's one variable font file with every weight from 100 to 900${f.key === "diode" ? "" : ", and its figures are tabular by default, so numbers line up in tables"}.
+  return `Install the ${f.name} typeface from fontzz (${SITE_URL}) in this project and make it the main font. It's one variable font file with weight (100-900), italic (ital 0-1) and optical size (opsz 8-72) axes${f.key === "diode" ? "" : ", and its figures are tabular by default, so numbers line up in tables"}.
 
 ${steps(f.name, `${f.key}.woff2`, fontUrl(f), fallback(f))}
 
@@ -565,5 +577,5 @@ Then install only the one I pick. Below, NAME is its name, FILE is the last part
 
 ${steps("NAME", "FILE", "URL", "STACK")}
 
-Every family is one variable font file with weights from 100 to 900, and all but Diode have tabular figures by default. They're free for personal and commercial use under the SIL Open Font License 1.1.`;
+Every family is one variable font file with weight (100-900), italic (ital 0-1) and optical size (opsz 8-72) axes; all but Diode have tabular figures by default. They're free for personal and commercial use under the SIL Open Font License 1.1.`;
 }

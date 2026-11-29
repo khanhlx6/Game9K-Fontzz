@@ -13,7 +13,7 @@ rows = (len(chars) + cols - 1) // cols
 img = Image.new("L", (cols * cell + 20, rows * cell + 20), 255)
 d = ImageDraw.Draw(img)
 f = ImageFont.truetype(vf, size)
-f.set_variation_by_axes([w])
+f.set_variation_by_axes([w, 0, 14])
 for i, ch in enumerate(chars):
     x = 10 + (i % cols) * cell
     y = 10 + (i // cols) * cell

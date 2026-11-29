@@ -18,7 +18,7 @@ def source_font(spec):
     from fam import FAMILIES
     key = spec["pixel_src"]
     name = FAMILIES[key]["name"]
-    path = os.path.join(HERE, "out", key, "%s[wght].ttf" % name)
+    path = os.path.join(HERE, "out", key, "%s[wght,ital,opsz].ttf" % name)
     if not os.path.exists(path):
         raise SystemExit("build %s before %s" % (name, spec["name"]))
     return path
@@ -31,7 +31,7 @@ def pattern(spec):
         return _CACHE[key]
     cell, thr = spec["cell"], spec["pixel_thr"]
     font = ImageFont.truetype(source_font(spec), 1000)
-    font.set_variation_by_axes([spec["pixel_wght"]])
+    font.set_variation_by_axes([spec["pixel_wght"], 0, 14])
     ox, base = cell * (600 // cell), cell * (1200 // cell)   # origin on grid lines
     cols, rows = 2400 // cell, 1600 // cell
     out = {}
