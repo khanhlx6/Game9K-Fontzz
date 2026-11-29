@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://fontzz.vercel.app"><img alt="fontzz" src="docs/img/banner.png"></a>
+  <a href="https://game9k-fontzz.vercel.app"><img alt="fontzz" src="docs/img/banner.png"></a>
 </p>
 
 <h1 align="center">fontzz</h1>
 
-<p align="center">Thirty-six original type families drawn entirely in code, every weight from 100 to 900, free under the OFL, with a site to try them and hand them to your agent. <a href="https://fontzz.vercel.app">fontzz.vercel.app</a></p>
+<p align="center">Thirty-six original type families drawn entirely in code, every weight from 100 to 900, free under the OFL, with a site to try them and hand them to your agent. <a href="https://game9k-fontzz.vercel.app">game9k-fontzz.vercel.app</a></p>
 
 ## Tech stack
 
@@ -13,6 +13,10 @@
 - 285 characters per family (Latin-1, Latin Extended-A subset, figures, currency, arrows), WOFF2 at 9 to 36 KB
 - Every TTF and WOFF2 passes OTS, the sanitizer Chrome and Firefox run on web fonts
 - `site/`: Vite 5, React 18, TypeScript and plain CSS, no UI library, about 62 KB of gzipped JS
+
+## Online MCP
+
+The deployed site also exposes a read-only Streamable HTTP MCP server at [`https://game9k-fontzz.vercel.app/mcp`](https://game9k-fontzz.vercel.app/mcp). It lets coding agents browse the 36 variable-font families, retrieve install details, and generate CSS for fonts hosted on this site. For the Game9K theme server and Fontzz fonts together, see [MCP.md](MCP.md).
 
 ## Cloning & running
 
