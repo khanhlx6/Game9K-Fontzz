@@ -9,7 +9,9 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="footer-brand-group">
         <a className="footer-brand" href="/" aria-label={t.backToFamilies}>
-          fontzz<span className="footer-brand-dot" aria-hidden="true">.</span>
+          <span className="footer-brand-prefix">Game9K</span>
+          <span>Fontzz</span>
+          <span className="footer-brand-dot" aria-hidden="true">.</span>
         </a>
         <span className="footer-tagline">{t.footerTagline}</span>
       </div>

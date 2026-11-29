@@ -85,8 +85,9 @@ export default function Header({ family, home, theme, onTheme, onHome, preview, 
   return (
     <header className="header">
       <button className="wordmark" onClick={onHome} aria-label={t.backToFamilies}>
+        <span className="wordmark-prefix">Game9K</span>
         <span className="wordmark-text" style={{ fontFamily: `"${family.name}", ${fallback(family)}` }}>
-          fontzz
+          Fontzz
         </span>
         <span className="wordmark-dot" style={{ background: "var(--accent-" + family.key + ")" }} />
       </button>
