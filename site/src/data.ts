@@ -522,7 +522,7 @@ export const zipName = (f: Family) => `${f.name}.zip`;
 export const ALL_ZIP = "fontzz-all.zip";
 
 /** Where the agent fetches a family: the same variable WOFF2 that ships in the zip. */
-export const SITE_URL = "https://fontzz.vercel.app";
+export const SITE_URL = "https://game9k-fontzz.vercel.app";
 export const fontUrl = (f: Family) => `${SITE_URL}/fonts/${f.key}.woff2`;
 const role = (f: Family) => (isMono(f) ? "mono" : isSerif(f) ? "serif" : "sans");
 
