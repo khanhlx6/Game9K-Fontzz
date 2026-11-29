@@ -1,7 +1,6 @@
 import { FAMILIES, fallback, SITE_URL as APP_SITE_URL, type Family } from "../src/data";
 
-const runtimeEnv = (globalThis as any).process?.env as Record<string, string | undefined> | undefined;
-const SITE_URL = (runtimeEnv?.FONTZZ_PUBLIC_URL || APP_SITE_URL).replace(/\/+$/, "");
+const SITE_URL = APP_SITE_URL.replace(/\/+$/, "");
 const MCP_URL = `${SITE_URL}/mcp`;
 const REPOSITORY_URL = "https://github.com/khanhlx6/Game9K-Fontzz";
 const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`;
@@ -370,75 +369,59 @@ function handleRpcMessage(message: unknown) {
   return { notification: false, body: rpcError(id, -32601, `Method not found: ${method}`) };
 }
 
-function sendJson(res: any, status: number, body?: unknown) {
-  res.statusCode = status;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  for (const [key, value] of Object.entries(CORS_HEADERS)) res.setHeader(key, value);
-  res.setHeader("Mcp-Protocol-Version", PROTOCOL_VERSIONS[0]);
-  if (body === undefined) return res.end();
-  return res.end(JSON.stringify(body));
+export const config = { runtime: "edge" };
+
+function jsonResponse(status: number, body?: unknown): Response {
+  const headers = new Headers(CORS_HEADERS);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Mcp-Protocol-Version", PROTOCOL_VERSIONS[0]);
+  return new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
 }
 
-function sendEmpty(res: any, status: number) {
-  res.statusCode = status;
-  for (const [key, value] of Object.entries(CORS_HEADERS)) res.setHeader(key, value);
-  res.setHeader("Allow", "GET, POST, OPTIONS");
-  return res.end();
+function emptyResponse(status: number): Response {
+  const headers = new Headers(CORS_HEADERS);
+  if (status === 405) headers.set("Allow", "GET, POST, OPTIONS");
+  return new Response(null, { status, headers });
 }
 
-async function readBody(req: any): Promise<unknown> {
-  if (req.body !== undefined) {
-    if (typeof req.body === "string") return JSON.parse(req.body);
-    const nodeBuffer = (globalThis as any).Buffer;
-    if (nodeBuffer?.isBuffer(req.body)) return JSON.parse(req.body.toString("utf8"));
-    return req.body;
-  }
-
-  const raw = await new Promise<string>((resolve, reject) => {
-    let body = "";
-    req.on("data", (chunk: any) => {
-      body += typeof chunk === "string" ? chunk : chunk?.toString?.("utf8") ?? String(chunk);
-      if (body.length > 1_000_000) reject(new Error("Request body exceeds 1 MB."));
-    });
-    req.on("end", () => resolve(body));
-    req.on("error", reject);
-  });
-  return JSON.parse(raw);
-}
-
-export default async function handler(req: any, res: any) {
-  if (req.method === "OPTIONS") return sendEmpty(res, 204);
-
-  if (req.method === "GET") {
-    const accept = Array.isArray(req.headers?.accept) ? req.headers.accept.join(",") : String(req.headers?.accept || "");
-    if (accept.includes("text/event-stream")) return sendEmpty(res, 405);
-    return sendJson(res, 200, {
-      name: "Game9K Fontzz MCP",
-      version: VERSION,
-      description: "Read-only MCP server for 36 hosted Game9K Fontzz variable-font families.",
-      endpoint: MCP_URL,
-      transport: "Streamable HTTP (stateless)",
-      authorization: "none",
-      protocolVersions: PROTOCOL_VERSIONS,
-      tools: TOOL_DEFINITIONS.map(({ name, title, description }) => ({ name, title, description })),
-      resources: resourceList().map(({ uri, name, description, mimeType }) => ({ uri, name, description, mimeType })),
-    });
-  }
-
-  if (req.method !== "POST") return sendEmpty(res, 405);
-
-  let message: unknown;
+export default async function handler(req: Request): Promise<Response> {
   try {
-    message = await readBody(req);
-  } catch {
-    return sendJson(res, 400, rpcError(null, -32700, "Parse error: expected a valid JSON-RPC request."));
-  }
+    if (req.method === "OPTIONS") return emptyResponse(204);
 
-  if (Array.isArray(message)) {
-    return sendJson(res, 400, rpcError(null, -32600, "Batch JSON-RPC requests are not supported."));
-  }
+    if (req.method === "GET") {
+      const accept = (req.headers.get("accept") || "").toLowerCase();
+      if (accept.includes("text/event-stream")) return emptyResponse(405);
+      return jsonResponse(200, {
+        name: "Game9K Fontzz MCP",
+        version: VERSION,
+        description: "Read-only MCP server for 36 hosted Game9K Fontzz variable-font families.",
+        endpoint: MCP_URL,
+        transport: "Streamable HTTP (stateless)",
+        authorization: "none",
+        protocolVersions: PROTOCOL_VERSIONS,
+        tools: TOOL_DEFINITIONS.map(({ name, title, description }) => ({ name, title, description })),
+        resources: resourceList().map(({ uri, name, description, mimeType }) => ({ uri, name, description, mimeType })),
+      });
+    }
 
-  const result = handleRpcMessage(message);
-  if (result.notification) return sendEmpty(res, 202);
-  return sendJson(res, 200, result.body);
+    if (req.method !== "POST") return emptyResponse(405);
+
+    let message: unknown;
+    try {
+      message = await req.json();
+    } catch {
+      return jsonResponse(400, rpcError(null, -32700, "Parse error: expected a valid JSON-RPC request."));
+    }
+
+    if (Array.isArray(message)) {
+      return jsonResponse(400, rpcError(null, -32600, "Batch JSON-RPC requests are not supported."));
+    }
+
+    const result = handleRpcMessage(message);
+    if (result.notification) return emptyResponse(202);
+    return jsonResponse(200, result.body);
+  } catch (error) {
+    console.error("Fontzz MCP request failed:", error);
+    return jsonResponse(500, rpcError(null, -32603, "Internal MCP server error."));
+  }
 }

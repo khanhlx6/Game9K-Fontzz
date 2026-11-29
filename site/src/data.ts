@@ -511,8 +511,6 @@ const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 export const COUNT = FAMILIES.length;
 export const COUNT_WORD = COUNT_WORDS[COUNT] ?? String(COUNT);
 
-export const REPO = "Luffixos/fontzz";
-export const REPO_URL = `https://github.com/${REPO}`;
 export const AUTHORS: [string, string][] = [
   ["Hassan", "https://x.com/nutlope"],
   ["Youssef", "https://x.com/YoussefUIUX"],

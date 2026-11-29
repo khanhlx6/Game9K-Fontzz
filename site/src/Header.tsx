@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ALL_ZIP, COUNT_WORD, Family, agentPromptAll } from "./data";
 import { Theme } from "./App";
 import AgentButton from "./AgentButton";
-import GitHubStars from "./GitHubStars";
 import Credit from "./Credit";
 
 const KEYS: [string, string][] = [
@@ -128,7 +127,6 @@ export default function Header({ family, home, theme, onTheme, onHome, preview, 
             </button>
           )}
         </label>
-        <GitHubStars family={family} />
         {home && (
           <div className="get">
             <AgentButton className="get-agent" prompt={agentPromptAll} what="the family that fits your project" notify={notify} />
