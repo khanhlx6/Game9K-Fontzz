@@ -755,6 +755,14 @@ a {
   line-height: 1;
 }
 
+.wordmark-prefix {
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
 .wordmark-dot {
   width: 6px;
   height: 6px;
@@ -2338,12 +2346,23 @@ a {
 
 .footer-brand {
   flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
   color: var(--ink);
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1;
   text-decoration: none;
+}
+
+.footer-brand-prefix {
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .footer-brand-dot {

@@ -1,7 +1,5 @@
+import { BUILDER_NAME, BUILDER_URL } from "./data";
 import { useLanguage } from "./i18n";
-
-const BUILDER_URL = "https://khanhxl.vercel.app/";
-const BUILDER_NAME = "Lê Xuân Khánh";
 
 export default function BuiltBy({ className = "" }: { className?: string }) {
   const { t } = useLanguage();

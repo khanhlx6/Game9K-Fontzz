@@ -510,10 +510,9 @@ const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 export const COUNT = FAMILIES.length;
 export const COUNT_WORD = COUNT_WORDS[COUNT] ?? String(COUNT);
 
-export const AUTHORS: [string, string][] = [
-  ["Hassan", "https://x.com/nutlope"],
-  ["Youssef", "https://x.com/YoussefUIUX"],
-];
+export const BUILDER_NAME = "Lê Xuân Khánh";
+export const BUILDER_URL = "https://khanhxl.vercel.app/";
+export const AUTHORS: [string, string][] = [[BUILDER_NAME, BUILDER_URL]];
 
 export const zipName = (f: Family) => `${f.name}.zip`;
 export const ALL_ZIP = "fontzz-all.zip";
@@ -557,7 +556,7 @@ body { font-family: "${name}", ${stack}; font-optical-sizing: auto; }
 
 /** Prompt for one family. The agent downloads the font itself, so the button only copies. */
 export function agentPrompt(f: Family): string {
-  return `Install the ${f.name} typeface from fontzz (${SITE_URL}) in this project and make it the main font. It's one variable font file with weight (100-900), italic (ital 0-1) and optical size (opsz 8-72) axes${f.key === "diode" ? "" : ", and its figures are tabular by default, so numbers line up in tables"}.
+  return `Install the ${f.name} typeface from Game9K Fontzz (${SITE_URL}) in this project and make it the main font. It's one variable font file with weight (100-900), italic (ital 0-1) and optical size (opsz 8-72) axes${f.key === "diode" ? "" : ", and its figures are tabular by default, so numbers line up in tables"}.
 
 ${steps(f.name, `${f.key}.woff2`, fontUrl(f), fallback(f))}
 
@@ -567,7 +566,7 @@ ${f.name} is a ${f.kind.toLowerCase()} family, free for personal and commercial 
 /** Prompt for the whole collection: the agent suggests a few, asks, then fetches only the pick. */
 export function agentPromptAll(): string {
   const list = FAMILIES.map((f) => `- ${f.name}, ${f.kind.toLowerCase()} (${role(f)}): ${f.blurb}\n  ${fontUrl(f)}`).join("\n");
-  return `Help me pick a typeface from fontzz (${SITE_URL}), ${COUNT_WORD} free variable font families, then install it in this project.
+  return `Help me pick a typeface from Game9K Fontzz (${SITE_URL}), ${COUNT_WORD} free variable font families, then install it in this project.
 
 First look at this project, then suggest the two or three families below that fit it best, say why in one line each, and ask me which one I want. Don't install anything until I answer.
 
