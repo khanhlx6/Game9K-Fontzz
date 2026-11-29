@@ -1,3 +1,4 @@
+/*! Game9K | Fontzz */
 @font-face {
   font-family: "Halden";
   src: url("/fonts/halden.woff2") format("woff2");
@@ -515,6 +516,16 @@
   --line: rgba(20, 20, 19, 0.1);
   --line-2: rgba(20, 20, 19, 0.18);
   --shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 0 0 1px rgba(20, 20, 19, 0.04);
+  --shadow-pop: 0 24px 60px -24px rgba(20, 20, 19, 0.35), var(--shadow);
+  --shadow-interface: 0 40px 80px -48px rgba(20, 20, 19, 0.35);
+  --shadow-logo: inset 0 -6px 0 rgba(20, 20, 19, 0.14);
+  --font-ui: "Halden", system-ui, sans-serif;
+  --mask-opaque: #000;
+  --accent-action: color-mix(in srgb, var(--accent, var(--accent-halden)) 65%, var(--ink));
+  --accent-action-ink: color-mix(in srgb, var(--bg) 96%, var(--accent, var(--accent-halden)));
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --accent-halden: #e5482b;
   --accent-rondel: #2f5bea;
   --accent-tessera: #16946a;
@@ -669,12 +680,13 @@
 html,
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
 }
 
 body {
-  font-family: "Halden", system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-optical-sizing: auto;
   font-size: 14px;
   line-height: 1.4;
@@ -736,7 +748,7 @@ a {
 .wordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 4px;
   font-size: 23px;
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -756,7 +768,7 @@ a {
   align-items: center;
   height: 32px;
   padding: 0 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--line-2);
 }
 
@@ -793,7 +805,7 @@ a {
   gap: 1px;
   height: 20px;
   margin-left: 2px;
-  padding-left: 5px;
+  padding-left: 4px;
   border-left: 1px solid var(--line-2);
 }
 
@@ -801,7 +813,7 @@ a {
   min-width: 25px;
   height: 24px;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   font-size: 10px;
   font-weight: 650;
@@ -817,7 +829,7 @@ a {
 
 /* the half moon turns over with the theme */
 .theme-btn svg {
-  transition: transform 640ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 400ms var(--ease-out);
 }
 
 .theme-btn svg.is-dark {
@@ -835,7 +847,7 @@ a {
 .site-builder {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 450;
@@ -861,7 +873,7 @@ a {
 
 .header-builder {
   margin-left: 4px;
-  padding-left: 14px;
+  padding-left: 16px;
   border-left: 1px solid var(--line-2);
 }
 
@@ -871,9 +883,9 @@ a {
   gap: 8px;
   height: 36px;
   width: clamp(180px, 18vw, 260px);
-  padding: 0 10px 0 13px;
+  padding: 0 12px;
   margin-right: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   background: var(--bg-2);
   color: var(--muted);
   transition: background-color 200ms, box-shadow 200ms;
@@ -905,7 +917,7 @@ a {
   height: 20px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   color: var(--muted);
 }
 
@@ -940,10 +952,10 @@ a {
   left: -6px;
   width: 290px;
   max-width: calc(100vw - 32px);
-  padding: 14px 14px 12px;
+  padding: 16px 16px 12px;
   border-radius: 14px;
   background: var(--card);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.35), var(--shadow);
+  box-shadow: var(--shadow-pop);
   z-index: 20;
   animation: pop 160ms var(--ease) both;
   transform-origin: top left;
@@ -957,7 +969,7 @@ a {
 }
 
 .info-lead {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 13px;
   line-height: 1.45;
   color: var(--ink);
@@ -965,7 +977,7 @@ a {
 
 .info-note {
   margin: 0 0 12px;
-  padding: 8px 9px;
+  padding: 8px;
   border-radius: 8px;
   background: var(--bg-2);
   color: var(--ink-2);
@@ -976,21 +988,21 @@ a {
 .info-keys {
   margin: 0;
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .info-keys div {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   font-size: 12px;
 }
 
 .info-keys dt {
   order: 2;
   min-width: 26px;
-  padding: 2px 7px;
+  padding: 4px 8px;
   border-radius: 6px;
   background: var(--bg-2);
   font-weight: 600;
@@ -1050,7 +1062,7 @@ a {
   display: flex;
   height: 36px;
   margin-left: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   background: var(--ink);
   color: var(--bg);
 }
@@ -1068,14 +1080,14 @@ a {
 }
 
 .get-agent {
-  padding: 0 14px 0 15px;
-  border-radius: 999px 0 0 999px;
+  padding: 0 16px;
+  border-radius: 12px 0 0 12px;
 }
 
 .get-dl {
   width: 38px;
   justify-content: center;
-  border-radius: 0 999px 999px 0;
+  border-radius: 0 12px 12px 0;
   box-shadow: inset 1px 0 0 color-mix(in srgb, var(--bg) 22%, transparent);
 }
 
@@ -1148,9 +1160,9 @@ a {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 32px;
-  padding: 0 12px 0 14px;
+  padding: 0 12px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 550;
@@ -1213,7 +1225,7 @@ a {
     "idx . arrow"
     "name name name"
     "kind kind read";
-  padding: clamp(10px, 1.1vw, 16px) var(--pad);
+  padding: clamp(12px, 1.1vw, 16px) var(--pad);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -1252,13 +1264,18 @@ a {
   justify-self: end; /* pinned right; the column also holds the live weight readout, whose width changes */
   display: flex;
   color: var(--ink-2);
-  opacity: 0;
-  transform: translateX(-4px);
+  opacity: 1;
+  transform: none;
   transition: opacity 120ms linear, transform 160ms var(--ease);
 }
 
-.tile:hover .tile-arrow,
-.tile:focus-visible .tile-arrow {
+.js .tile-arrow {
+  opacity: 0;
+  transform: translateX(-4px);
+}
+
+.js .tile:hover .tile-arrow,
+.js .tile:focus-visible .tile-arrow {
   opacity: 1;
   transform: none;
 }
@@ -1303,12 +1320,12 @@ a {
 .tile-kind b {
   font-weight: 600;
   color: var(--ink);
-  margin-right: 6px;
+  margin-right: 8px;
 }
 
 .tile-read {
   grid-area: read;
-  padding-left: 10px;
+  padding-left: 12px;
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
@@ -1340,7 +1357,7 @@ a {
   font-size: 11px;
   font-weight: 600;
   color: var(--accent);
-  font-family: "Halden", system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .tile:hover .scrub-line {
@@ -1369,6 +1386,8 @@ a {
 /* ------------------------------------------------------------- detail */
 
 .detail {
+  --accent-action: color-mix(in srgb, var(--accent) 65%, var(--ink));
+  --accent-action-ink: color-mix(in srgb, var(--bg) 96%, var(--accent));
   flex: 1;
   min-height: 0;
   display: flex;
@@ -1390,9 +1409,9 @@ a {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 30px;
-  padding: 0 12px 0 9px;
+  padding: 0 12px 0 8px;
   margin-right: 8px;
   border-radius: 999px;
   font-size: 13px;
@@ -1417,8 +1436,8 @@ a {
 }
 
 .strip-list {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--mask-opaque) 32px, var(--mask-opaque) calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, var(--mask-opaque) 32px, var(--mask-opaque) calc(100% - 32px), transparent);
   scroll-padding-inline: 48px;
 }
 
@@ -1472,7 +1491,7 @@ a {
 .stage-title {
   display: flex;
   align-items: baseline;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -1488,7 +1507,7 @@ a {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
@@ -1511,7 +1530,7 @@ a {
   position: relative;
   flex: 1;
   min-height: 0;
-  padding: 12px var(--pad) 10px;
+  padding: 12px var(--pad) 8px;
   animation: fade 140ms linear both;
 }
 
@@ -1537,7 +1556,7 @@ a {
 .ramp-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -1604,15 +1623,15 @@ a {
 
 .tabs {
   display: flex;
-  padding: 3px;
+  padding: 4px;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   background: var(--bg-2);
 }
 
 .tab {
   height: 32px;
-  padding: 0 15px;
+  padding: 0 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 550;
@@ -1650,14 +1669,15 @@ a {
 }
 
 .seg:disabled {
-  opacity: 0.4;
-  cursor: default;
+  background: var(--bg-2);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 .link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 550;
@@ -1710,7 +1730,7 @@ a {
   align-items: center;
   color: var(--muted);
   font-size: 12px;
-  padding-top: 6px;
+  padding-top: 8px;
 }
 
 .coverage-hint {
@@ -1733,7 +1753,7 @@ a {
 }
 
 .tv-headline {
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   font-size: clamp(30px, min(4.4vw, 7vh), 68px);
   line-height: 1.02;
   letter-spacing: -0.032em;
@@ -1741,7 +1761,7 @@ a {
 }
 
 .tv-lead {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: clamp(16px, 1.45vw, 20px);
   line-height: 1.45;
   color: var(--ink);
@@ -1750,7 +1770,7 @@ a {
 }
 
 .tv-body {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-size: 15px;
   line-height: 1.62;
   color: var(--ink-2);
@@ -1775,7 +1795,7 @@ a {
   grid-template-columns: 28px 1fr;
   align-items: baseline;
   gap: 12px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1784,7 +1804,7 @@ a {
 }
 
 .tv-size {
-  font-family: "Halden", system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
@@ -1813,18 +1833,17 @@ a {
   display: grid;
   grid-template-columns: 196px 1fr;
   background: var(--card);
-  border: 1px solid var(--line);
   border-radius: 18px;
   overflow: hidden;
   font-size: 14px;
   color: var(--ink);
-  box-shadow: 0 40px 80px -48px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-interface);
 }
 
 .ui-side {
   display: flex;
   flex-direction: column;
-  padding: 22px 16px;
+  padding: 24px 16px;
   border-right: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 55%, var(--card));
 }
@@ -1832,10 +1851,10 @@ a {
 .ui-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 17px;
   letter-spacing: -0.02em;
-  padding: 0 8px 22px;
+  padding: 0 8px 24px;
 }
 
 .ui-logo {
@@ -1843,7 +1862,7 @@ a {
   height: 22px;
   border-radius: 7px;
   background: var(--accent);
-  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-logo);
 }
 
 .ui-nav {
@@ -1855,9 +1874,9 @@ a {
 .ui-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 9px;
   color: var(--ink-2);
   font-weight: 500;
@@ -1884,7 +1903,7 @@ a {
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 0 8px;
 }
 
@@ -1914,7 +1933,7 @@ a {
 .ui-main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   padding: 24px 28px;
   min-width: 0;
 }
@@ -1944,7 +1963,7 @@ a {
 
 .ui-btn {
   height: 34px;
-  padding: 0 14px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   border-radius: 9px;
@@ -1954,9 +1973,9 @@ a {
 }
 
 .ui-btn.primary {
-  background: var(--accent);
+  background: var(--accent-action);
   border-color: transparent;
-  color: #fff;
+  color: var(--accent-action-ink);
 }
 
 .ui-stats {
@@ -1968,8 +1987,9 @@ a {
 .ui-card {
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 16px;
   background: var(--card);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2016,8 +2036,8 @@ a {
   flex: 1;
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  padding-top: 6px;
+  gap: 8px;
+  padding-top: 8px;
 }
 
 .ui-bar {
@@ -2035,7 +2055,7 @@ a {
   grid-template-columns: 1fr auto 32px;
   gap: 12px;
   align-items: center;
-  padding: 7px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -2075,7 +2095,7 @@ a {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .glyph-grid {
@@ -2139,7 +2159,7 @@ a {
 .insp-head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .insp-char {
@@ -2179,7 +2199,7 @@ a {
 .metric text {
   fill: var(--muted);
   font-size: 30px;
-  font-family: "Halden", system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .adv {
@@ -2227,7 +2247,7 @@ a {
 }
 
 .insp-note {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 12px;
   color: var(--muted);
   line-height: 1.45;
@@ -2240,8 +2260,8 @@ a {
   left: 50%;
   bottom: 28px;
   transform: translate(-50%, 12px);
-  padding: 10px 16px;
-  border-radius: 999px;
+  padding: 12px 16px;
+  border-radius: var(--radius-card);
   background: var(--ink);
   color: var(--bg);
   font-size: 13px;
@@ -2292,7 +2312,7 @@ a {
 
 .credit-foot {
   display: none;
-  padding: 22px var(--pad) 30px;
+  padding: 24px var(--pad) 32px;
   text-align: center;
 }
 
@@ -2303,9 +2323,10 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 10px var(--pad);
+  padding: 12px var(--pad);
   border-top: 1px solid var(--line);
   background: var(--bg);
+  color: var(--ink);
 }
 
 .footer-brand-group {
@@ -2358,7 +2379,7 @@ a {
 
 .info-credit {
   margin-top: 12px;
-  padding-top: 11px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
   font-size: 12px;
 }
@@ -2418,7 +2439,7 @@ a {
     border-left: 0;
     padding-left: 0;
     border-top: 1px solid var(--line);
-    padding-top: 10px;
+    padding-top: 12px;
   }
   .glyph-grid.basic {
     grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -2441,8 +2462,8 @@ a {
   .site-footer {
     flex-wrap: wrap;
     gap: 12px 20px;
-    padding-top: 13px;
-    padding-bottom: 13px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
   .footer-brand-group {
     flex: 1 1 100%;
@@ -2461,7 +2482,7 @@ a {
   .footer-brand-group {
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+    gap: 4px;
   }
   .footer-links {
     gap: 12px;
@@ -2474,7 +2495,7 @@ a {
     align-items: stretch;
     height: auto;
     padding-top: 12px;
-    padding-bottom: 14px;
+    padding-bottom: 16px;
     gap: 12px;
   }
   .ramp-wrap {
@@ -2486,7 +2507,7 @@ a {
   }
   .tab {
     flex: 1;
-    padding: 0 6px;
+    padding: 0 8px;
   }
   .stage-head {
     flex-wrap: wrap;
@@ -2509,7 +2530,7 @@ a {
     display: none;
   }
   .get-agent {
-    padding: 0 12px 0 14px;
+    padding: 0 12px 0 16px;
   }
   .tester {
     display: none;
