@@ -81,13 +81,14 @@ interface Props {
 export default function Header({ family, home, theme, onTheme, onHome, preview, onPreview, notify }: Props) {
   const { language, setLanguage, t } = useLanguage();
   const previewPlaceholder = home ? format(t.previewAll, { count: COUNT }) : t.preview;
+  const wordmarkStyle = { fontFamily: `"${family.name}", ${fallback(family)}` };
 
   return (
     <header className="header">
       <button className="wordmark" onClick={onHome} aria-label={t.backToFamilies}>
-        <span className="wordmark-prefix">Game9K</span>
-        <span className="wordmark-text" style={{ fontFamily: `"${family.name}", ${fallback(family)}` }}>
-          Fontzz
+        <span key={family.key} className="wordmark-type" style={wordmarkStyle}>
+          <span className="wordmark-prefix">Game9K</span>
+          <span className="wordmark-text">Fontzz</span>
         </span>
         <span className="wordmark-dot" style={{ background: "var(--accent-" + family.key + ")" }} />
       </button>
