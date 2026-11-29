@@ -12,9 +12,11 @@ import punct
 
 
 def mark_base(F, case):
+    # A large x-height gap makes accents look detached at display sizes; keep
+    # Vietnamese tones and other above-marks optically attached to their letter.
     if case:
-        return F.cap + F.cap * F.get("mk_gap_uc", 0.075)
-    return F.xh + F.xh * F.get("mk_gap", 0.14)
+        return F.cap + F.cap * F.get("mk_gap_uc", 0.04)
+    return F.xh + F.xh * F.get("mk_gap", 0.05)
 
 
 def mark_h(F, case):
@@ -442,7 +444,8 @@ def make_vn_base(base, uni, name, root_name, shape):
 
 def make_vn_toned(base, tone, uni, name, base_name, root_name):
     def fn(F, gs):
-        shaped = bool(vn_root(base)[1])
+        _, shape, _ = vn_root(base)
+        shaped = bool(shape)
         case = base.isupper()
         root = gs[root_name]
         base_g = gs[base_name] if shaped else root
@@ -456,7 +459,11 @@ def make_vn_toned(base, tone, uni, name, base_name, root_name):
             x = top_x(gs, root_name)
             mark_box = component_bounds(gs[mark_name + (".case" if case else "")], gs)
             if shaped:
-                base_box = component_bounds(base_g, gs)
+                # A horn sits beside the vowel; unlike a breve/circumflex it is
+                # not stacked above it. Anchoring the tone to the full horn bounds
+                # makes ứ/ờ float too high, so use the vowel body's top instead.
+                tone_base = root if shape == "horn" else base_g
+                base_box = component_bounds(tone_base, gs)
                 gap = max(12, (F.SU if case else F.S) * 0.18)
                 y = base_box[3] + gap - mark_box[1]
             else:

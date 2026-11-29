@@ -106,7 +106,7 @@ const messages: Record<Language, Messages> = {
     aboutTitle: "About Game9K Fontzz",
     aboutTagline: "Drawn in code. Free for any project under the OFL.",
     fontCoverage:
-      "Vietnamese support is partial: each family includes 36 of 134 Vietnamese-specific accented letters. Characters such as ơ, ư, ạ and ậ are missing and fall back to your system font.",
+      "Full Vietnamese support: every family includes Đ/đ, horned ơ/ư, all five tone marks, and shaping for decomposed Unicode input.",
     shortcuts: [
       ["/", "Preview your text"],
       ["Arrows", "Move between families"],
@@ -228,7 +228,7 @@ const messages: Record<Language, Messages> = {
     aboutTitle: "Giới thiệu Game9K Fontzz",
     aboutTagline: "Được tạo bằng mã. Miễn phí cho mọi dự án theo giấy phép OFL.",
     fontCoverage:
-      "Font chỉ hỗ trợ một phần tiếng Việt: mỗi bộ có 36/134 ký tự tiếng Việt có dấu. Các chữ như ơ, ư, ạ, ậ chưa có và sẽ hiển thị bằng font hệ thống.",
+      "Hỗ trợ đầy đủ tiếng Việt: mọi bộ chữ đều có Đ/đ, ơ/ư, đủ năm dấu thanh và ghép dấu đúng với văn bản Unicode tách dấu.",
     shortcuts: [
       ["/", "Xem thử văn bản"],
       ["Phím mũi tên", "Di chuyển giữa các font"],
@@ -278,7 +278,7 @@ const messages: Record<Language, Messages> = {
     clickToType: "Nhấp vào chữ để nhập nội dung của bạn",
     newSample: "Mẫu mới",
     samples: [
-      "Chữ Việt đủ dấu: ă â đ ê ô ơ ư — sắc, huyền, hỏi, ngã, nặng.",
+      "Tiếng Việt đủ dấu: Đ đ · ă ắ ằ ẳ ẵ ặ · â ấ ầ ẩ ẫ ậ · ơ ớ ờ ở ỡ ợ · ư ứ ừ ử ữ ự.",
       "Sáng tạo với tiếng Việt, rõ ràng từ nét chữ đầu tiên.",
       "Một kiểu chữ đẹp giúp ý tưởng cất lời.",
       "Từ thiết kế nhỏ đến câu chuyện lớn.",
