@@ -755,12 +755,28 @@ a {
   line-height: 1;
 }
 
+.wordmark-type {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  transform-origin: left center;
+  animation: wordmark-change 220ms var(--ease-out) both;
+}
+
+.wordmark-prefix,
+.wordmark-text {
+  display: inline-block;
+}
+
 .wordmark-prefix {
-  color: var(--ink-2);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+@keyframes wordmark-change {
+  from {
+    opacity: 0.7;
+    transform: translateY(2px) scale(0.985);
+  }
 }
 
 .wordmark-dot {
@@ -2545,6 +2561,9 @@ a {
   .header {
     gap: 12px;
   }
+  .wordmark {
+    font-size: 18px;
+  }
   .get-agent .swap {
     display: none;
   }
@@ -2564,6 +2583,12 @@ a {
   }
   .glyphs {
     grid-template-rows: 1fr 220px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wordmark {
+    font-size: 16px;
   }
 }
 
