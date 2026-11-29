@@ -478,11 +478,6 @@ export const WEIGHTS: [number, string][] = [
   [900, "Black"],
 ];
 
-export function weightName(w: number): string {
-  const r = Math.min(900, Math.max(100, Math.round(w / 100) * 100));
-  return WEIGHTS.find(([v]) => v === r)![1];
-}
-
 export const SAMPLES = [
   "Sphinx of black quartz, judge my vow.",
   "Every pixel, on purpose.",

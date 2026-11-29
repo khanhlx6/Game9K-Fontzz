@@ -5,6 +5,7 @@ import Detail from "./Detail";
 import Header from "./Header";
 import WeightRamp from "./WeightRamp";
 import Credit from "./Credit";
+import { useLanguage } from "./i18n";
 
 export type Mode = "type" | "text" | "interface" | "glyphs";
 export type Theme = "light" | "dark";
@@ -37,6 +38,7 @@ function layout(n: number, w: number, h: number) {
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [active, setActiveState] = useState<FamilyKey | null>(keyFromHash);
   const [filter, setFilter] = useState<Filter>("all");
   const [globalWeight, setGlobalWeight] = useState(400);
@@ -251,7 +253,7 @@ export default function App() {
         />
       ) : (
         <>
-          <nav className="filterbar" aria-label="Filter families">
+          <nav className="filterbar" aria-label={t.filterFamilies}>
             <div className="chips" role="tablist">
               {(["all", ...GROUPS.map(([g]) => g)] as Filter[]).map((g) => (
                 <button
@@ -261,7 +263,7 @@ export default function App() {
                   className={"chip" + (filter === g ? " on" : "")}
                   onClick={() => setFilter(g)}
                 >
-                  {g === "all" ? "All" : GROUPS.find(([k]) => k === g)![1]}
+                  {t.groups[g]}
                   <span className="chip-count">{counts[g]}</span>
                 </button>
               ))}

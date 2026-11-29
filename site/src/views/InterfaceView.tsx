@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Family } from "../data";
+import { Family, fallback } from "../data";
+import { useLanguage } from "../i18n";
 
 interface Props {
   family: Family;
@@ -9,15 +10,10 @@ interface Props {
 const W = 1040;
 const H = 520;
 const BARS = [38, 52, 44, 61, 58, 72, 66, 80, 74, 91, 86, 100];
-const ROWS: [string, string, string, string][] = [
-  ["Invoice 2041 paid", "Northwind Labs", "$1,280.00", "2m"],
-  ["New seat added", "Atlas Studio", "$48.00", "14m"],
-  ["Plan upgraded to Team", "Kestrel Health", "$640.00", "1h"],
-  ["Refund issued", "Juniper & Co", "-$96.00", "3h"],
-];
-
 /** A small product dashboard set entirely in the family, scaled to fit. */
 export default function InterfaceView({ family, weight }: Props) {
+  const { t } = useLanguage();
+  const copy = t.dashboard;
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -34,14 +30,14 @@ export default function InterfaceView({ family, weight }: Props) {
   const hw = { fontWeight: weight };
   return (
     <div ref={ref} className="uiview">
-      <div className="ui" style={{ fontFamily: `"${family.name}"`, width: W, height: H, transform: `scale(${scale})` }}>
+      <div className="ui" style={{ fontFamily: `"${family.name}", ${fallback(family)}`, width: W, height: H, transform: `scale(${scale})` }}>
         <aside className="ui-side">
           <div className="ui-brand">
             <span className="ui-logo" />
             <span style={hw}>Lumen</span>
           </div>
           <nav className="ui-nav">
-            {["Overview", "Projects", "Customers", "Reports", "Settings"].map((n, i) => (
+            {[copy.overview, copy.projects, copy.customers, copy.reports, copy.settings].map((n, i) => (
               <span key={n} className={"ui-nav-item" + (i === 0 ? " on" : "")}>
                 <span className="ui-nav-dot" />
                 {n}
@@ -52,41 +48,41 @@ export default function InterfaceView({ family, weight }: Props) {
             <span className="ui-avatar">AK</span>
             <span>
               <b>Ada Kim</b>
-              <small>Admin</small>
+              <small>{copy.admin}</small>
             </span>
           </div>
         </aside>
         <section className="ui-main">
           <div className="ui-top">
             <div>
-              <h3 style={hw}>Good morning, Ada</h3>
-              <p>Here is what changed since yesterday.</p>
+              <h3 style={hw}>{copy.greeting}</h3>
+              <p>{copy.changed}</p>
             </div>
             <div className="ui-buttons">
-              <span className="ui-btn">Export</span>
-              <span className="ui-btn primary">New project</span>
+              <span className="ui-btn">{copy.export}</span>
+              <span className="ui-btn primary">{copy.newProject}</span>
             </div>
           </div>
           <div className="ui-stats">
             {[
-              ["Revenue", "$48,210", "+12.4%", true],
-              ["Active users", "12,904", "+3.1%", true],
-              ["Churn", "1.82%", "-0.4%", false],
+              [copy.revenue, "$48,210", "+12.4%", true],
+              [copy.activeUsers, "12,904", "+3.1%", true],
+              [copy.churn, "1.82%", "-0.4%", false],
             ].map(([l, v, d, up]) => (
               <div key={l as string} className="ui-card">
                 <span className="ui-label">{l}</span>
                 <span className="ui-value" style={hw}>
                   {v}
                 </span>
-                <span className={"ui-delta" + (up ? " up" : "")}>{d} vs last week</span>
+                <span className={"ui-delta" + (up ? " up" : "")}>{d} {copy.vsLastWeek}</span>
               </div>
             ))}
           </div>
           <div className="ui-bottom">
             <div className="ui-card ui-chart">
               <div className="ui-card-head">
-                <span style={{ fontWeight: Math.max(500, Math.min(weight, 800)) }}>Weekly signups</span>
-                <span className="ui-label">Last 12 weeks</span>
+                <span style={{ fontWeight: Math.max(500, Math.min(weight, 800)) }}>{copy.weeklySignups}</span>
+                <span className="ui-label">{copy.last12Weeks}</span>
               </div>
               <div className="ui-bars">
                 {BARS.map((b, i) => (
@@ -96,10 +92,10 @@ export default function InterfaceView({ family, weight }: Props) {
             </div>
             <div className="ui-card ui-table">
               <div className="ui-card-head">
-                <span style={{ fontWeight: Math.max(500, Math.min(weight, 800)) }}>Recent activity</span>
-                <span className="ui-label">View all</span>
+                <span style={{ fontWeight: Math.max(500, Math.min(weight, 800)) }}>{copy.recentActivity}</span>
+                <span className="ui-label">{copy.viewAll}</span>
               </div>
-              {ROWS.map((r) => (
+              {copy.rows.map((r) => (
                 <div key={r[0]} className="ui-row">
                   <span>
                     <b>{r[0]}</b>

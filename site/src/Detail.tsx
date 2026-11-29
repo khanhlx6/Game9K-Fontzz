@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Family, FamilyKey, GLYPH_COUNT, agentPrompt, zipName } from "./data";
+import { Family, FamilyKey, GLYPH_COUNT, agentPrompt, fallback, zipName } from "./data";
 import AgentButton from "./AgentButton";
 import { Mode, Theme } from "./App";
 import WeightRamp from "./WeightRamp";
@@ -7,6 +7,7 @@ import TypeView from "./views/TypeView";
 import TextView from "./views/TextView";
 import InterfaceView from "./views/InterfaceView";
 import GlyphsView from "./views/GlyphsView";
+import { format, localizedFamily, useLanguage } from "./i18n";
 
 interface Props {
   family: Family;
@@ -23,15 +24,12 @@ interface Props {
   notify: (msg: string) => void;
 }
 
-const MODES: [Mode, string][] = [
-  ["type", "Type"],
-  ["text", "Text"],
-  ["interface", "Interface"],
-  ["glyphs", "Glyphs"],
-];
+const MODES: Mode[] = ["type", "text", "interface", "glyphs"];
 
 export default function Detail(p: Props) {
+  const { language, t } = useLanguage();
   const f = p.family;
+  const familyText = localizedFamily(f, language);
   const stripRef = useRef<HTMLDivElement>(null);
 
   // keep the active family visible in the strip on narrow screens
@@ -42,18 +40,18 @@ export default function Detail(p: Props) {
 
   return (
     <div className="detail" style={{ "--accent": `var(--accent-${f.key})` } as React.CSSProperties}>
-      <nav className="strip" aria-label="Families">
-        <button className="strip-back" onClick={p.onBack} title="All families (Esc)">
+      <nav className="strip" aria-label={t.families}>
+        <button className="strip-back" onClick={p.onBack} title={t.allFamiliesEsc}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          All
+          {t.groups.all}
         </button>
         <div
           className="strip-list"
           ref={stripRef}
           role="tablist"
-          aria-label="Choose a family"
+          aria-label={t.chooseFamily}
           onWheel={(e) => {
             // vertical wheels scroll the strip sideways
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
@@ -65,9 +63,9 @@ export default function Detail(p: Props) {
               role="tab"
               aria-selected={g.key === f.key}
               className={"strip-item" + (g.key === f.key ? " on" : "")}
-              style={{ fontFamily: `"${g.name}"`, "--accent": `var(--accent-${g.key})` } as React.CSSProperties}
+              style={{ fontFamily: `"${g.name}", ${fallback(g)}`, "--accent": `var(--accent-${g.key})` } as React.CSSProperties}
               onClick={() => p.onSelect(g.key)}
-              title={g.kind}
+              title={localizedFamily(g, language).kind}
             >
               {g.name}
             </button>
@@ -77,26 +75,26 @@ export default function Detail(p: Props) {
 
       <div className="stage-head">
         <div className="stage-title">
-          <h1 className="stage-name" style={{ fontFamily: `"${f.name}"`, fontWeight: p.weight }}>
+          <h1 className="stage-name" style={{ fontFamily: `"${f.name}", ${fallback(f)}`, fontWeight: p.weight }}>
             {f.name}
           </h1>
           <p className="stage-meta">
-            <span>{f.kind}</span>
+            <span>{familyText.kind}</span>
             <i />
-            <span>{GLYPH_COUNT} glyphs</span>
+            <span>{format(t.glyphsCount, { count: GLYPH_COUNT })}</span>
             <i />
-            <span>Variable, 100 to 900</span>
+            <span>{format(t.variableRange, { min: 100, max: 900 })}</span>
             <i />
-            <span>OFL 1.1</span>
+            <span>{t.license}</span>
           </p>
         </div>
         <div className="actions">
           <AgentButton className="ghost-btn" prompt={() => agentPrompt(f)} what={f.name} notify={p.notify} />
-          <a className="solid-btn" href={`/downloads/${zipName(f)}`} download title={`${zipName(f)}: variable, nine static weights and WOFF2`}>
+          <a className="solid-btn" href={`/downloads/${zipName(f)}`} download title={format(t.downloadTitle, { zip: zipName(f) })}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Download
+            {t.download}
           </a>
         </div>
       </div>
@@ -110,8 +108,8 @@ export default function Detail(p: Props) {
 
       <div className="toolbar">
         <WeightRamp family={f} weight={p.weight} onWeight={p.onWeight} />
-        <div className="tabs" role="tablist" aria-label="View">
-          {MODES.map(([m, label]) => (
+        <div className="tabs" role="tablist" aria-label={t.view}>
+          {MODES.map((m) => (
             <button
               key={m}
               role="tab"
@@ -119,7 +117,7 @@ export default function Detail(p: Props) {
               className={"tab" + (p.mode === m ? " on" : "")}
               onClick={() => p.onMode(m)}
             >
-              {label}
+              {t.modes[m]}
             </button>
           ))}
         </div>

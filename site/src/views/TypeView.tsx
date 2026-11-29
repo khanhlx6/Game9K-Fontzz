@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Family, SAMPLES } from "../data";
+import { Family, fallback } from "../data";
+import { useLanguage } from "../i18n";
 
 interface Props {
   family: Family;
@@ -10,13 +11,14 @@ interface Props {
 
 /** Large editable specimen that always fits the stage. */
 export default function TypeView({ family, weight, text, onText }: Props) {
+  const { language, t } = useLanguage();
   const box = useRef<HTMLDivElement>(null);
   const ed = useRef<HTMLDivElement>(null);
   const editing = useRef(false);
   const [sampleIdx, setSampleIdx] = useState(-1);
   const raf = useRef(0);
 
-  const content = text ?? (sampleIdx < 0 ? family.sample : SAMPLES[sampleIdx % SAMPLES.length]);
+  const content = text ?? (sampleIdx < 0 ? (language === "vi" ? t.samples[0] : family.sample) : t.samples[sampleIdx % t.samples.length]);
 
   const fit = useCallback(() => {
     const b = box.current;
@@ -92,8 +94,8 @@ export default function TypeView({ family, weight, text, onText }: Props) {
           contentEditable
           suppressContentEditableWarning
           spellCheck={false}
-          aria-label="Editable sample text"
-          style={{ fontFamily: `"${family.name}"`, fontWeight: weight }}
+          aria-label={t.typeEditable}
+          style={{ fontFamily: `"${family.name}", ${fallback(family)}`, fontWeight: weight }}
           onFocus={() => (editing.current = true)}
           onBlur={() => {
             editing.current = false;
@@ -107,14 +109,15 @@ export default function TypeView({ family, weight, text, onText }: Props) {
         />
       </div>
       <div className="typeview-hint">
-        <span>Click the text to type your own</span>
+        <span>{t.clickToType}</span>
         <button className="link-btn" onClick={shuffle}>
           <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
             <path d="M2.5 8a5.5 5.5 0 0 1 9.6-3.7M13.5 8a5.5 5.5 0 0 1-9.6 3.7M12.5 1.8v2.8H9.7M3.5 14.2v-2.8h2.8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          New sample
+          {t.newSample}
         </button>
       </div>
+      {language === "vi" && <p className="coverage-hint">{t.fontCoverage}</p>}
     </div>
   );
 }

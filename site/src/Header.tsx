@@ -1,18 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ALL_ZIP, COUNT_WORD, Family, agentPromptAll } from "./data";
+import { ALL_ZIP, COUNT, Family, agentPromptAll, fallback } from "./data";
 import { Theme } from "./App";
 import AgentButton from "./AgentButton";
 import Credit from "./Credit";
-
-const KEYS: [string, string][] = [
-  ["/", "Preview your text"],
-  ["Arrows", "Move between families"],
-  ["← →", "Weight, inside a family"],
-  ["Esc", "Back"],
-  ["?", "This panel"],
-];
+import { format, useLanguage } from "./i18n";
 
 function Info({ family }: { family: Family }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,8 +38,8 @@ function Info({ family }: { family: Family }) {
         className={"dock-btn" + (open ? " on" : "")}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="About and shortcuts"
-        title="About and shortcuts (?)"
+        aria-label={t.about}
+        title={`${t.about} (?)`}
       >
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
           <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -54,10 +48,11 @@ function Info({ family }: { family: Family }) {
         </svg>
       </button>
       {open && (
-        <div className="info-pop" role="dialog" aria-label="About fontzz">
-          <p className="info-lead">Drawn in code. Free for any project under the OFL.</p>
+        <div className="info-pop" role="dialog" aria-label={t.aboutTitle}>
+          <p className="info-lead">{t.aboutTagline}</p>
+          <p className="info-note">{t.fontCoverage}</p>
           <dl className="info-keys">
-            {KEYS.map(([k, v]) => (
+            {t.shortcuts.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
                 <dd>{v}</dd>
@@ -83,28 +78,51 @@ interface Props {
 }
 
 export default function Header({ family, home, theme, onTheme, onHome, preview, onPreview, notify }: Props) {
+  const { language, setLanguage, t } = useLanguage();
+  const previewPlaceholder = home ? format(t.previewAll, { count: COUNT }) : t.preview;
+
   return (
     <header className="header">
-      <button className="wordmark" onClick={onHome} aria-label="fontzz, back to all families">
-        <span className="wordmark-text" style={{ fontFamily: `"${family.name}"` }}>
+      <button className="wordmark" onClick={onHome} aria-label={t.backToFamilies}>
+        <span className="wordmark-text" style={{ fontFamily: `"${family.name}", ${fallback(family)}` }}>
           fontzz
         </span>
         <span className="wordmark-dot" style={{ background: "var(--accent-" + family.key + ")" }} />
       </button>
       {/* site controls live with the brand; the right side is only for acting on fonts */}
-      <div className="dock" role="group" aria-label="Site">
+      <div className="dock" role="group" aria-label={t.site}>
         <Info family={family} />
         <button
           className="dock-btn theme-btn"
           onClick={onTheme}
-          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          title={theme === "dark" ? "Light theme" : "Dark theme"}
+          aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
+          title={theme === "dark" ? t.lightTheme : t.darkTheme}
         >
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" className={theme === "dark" ? "is-dark" : ""}>
             <circle cx="10" cy="10" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
           </svg>
         </button>
+        <div className="language-switch" role="group" aria-label={t.language}>
+          <button
+            className={"language-option" + (language === "en" ? " on" : "")}
+            onClick={() => setLanguage("en")}
+            aria-label={t.english}
+            aria-pressed={language === "en"}
+            title={t.english}
+          >
+            EN
+          </button>
+          <button
+            className={"language-option" + (language === "vi" ? " on" : "")}
+            onClick={() => setLanguage("vi")}
+            aria-label={t.vietnamese}
+            aria-pressed={language === "vi"}
+            title={t.vietnamese}
+          >
+            VI
+          </button>
+        </div>
       </div>
       <div className="header-actions">
         <label className="tester">
@@ -114,13 +132,13 @@ export default function Header({ family, home, theme, onTheme, onHome, preview, 
           <input
             value={preview}
             onChange={(e) => onPreview(e.target.value)}
-            placeholder={home ? `Type to preview all ${COUNT_WORD}` : "Type to preview"}
+            placeholder={previewPlaceholder}
             maxLength={48}
             spellCheck={false}
-            aria-label="Preview your own text"
+            aria-label={t.previewOwn}
           />
           {preview && (
-            <button className="tester-clear" onClick={() => onPreview("")} aria-label="Clear preview text">
+            <button className="tester-clear" onClick={() => onPreview("")} aria-label={t.clearPreview} title={t.clearPreview}>
               <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                 <path d="M4 4l8 8m0-8l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
@@ -129,13 +147,13 @@ export default function Header({ family, home, theme, onTheme, onHome, preview, 
         </label>
         {home && (
           <div className="get">
-            <AgentButton className="get-agent" prompt={agentPromptAll} what="the family that fits your project" notify={notify} />
+            <AgentButton className="get-agent" prompt={agentPromptAll} what={t.agentFit} notify={notify} />
             <a
               className="get-dl"
               href={`/downloads/${ALL_ZIP}`}
               download
-              aria-label={`Download all ${COUNT_WORD} families`}
-              title={`Download all ${COUNT_WORD} families (7 MB zip)`}
+              aria-label={format(t.downloadAll, { count: COUNT })}
+              title={format(t.downloadAllTitle, { count: COUNT })}
             >
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                 <path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

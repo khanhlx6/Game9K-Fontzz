@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { format, useLanguage } from "./i18n";
 
 interface Props {
   prompt: () => string;
@@ -28,6 +29,7 @@ async function writeClipboard(text: string) {
 /** Copies a prompt that tells a coding agent where to fetch the font and how to install it.
  * Nothing is downloaded here: the agent pulls the file itself. */
 export default function AgentButton({ prompt, what, className, notify }: Props) {
+  const { t } = useLanguage();
   const [done, setDone] = useState(false);
   const timer = useRef<number>();
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -36,11 +38,11 @@ export default function AgentButton({ prompt, what, className, notify }: Props) 
     try {
       await writeClipboard(prompt());
       setDone(true);
-      notify("Prompt copied. Paste it into Claude Code, Cursor or any coding agent.");
+      notify(t.promptCopiedToast);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setDone(false), 1800);
     } catch {
-      notify("Copy failed, your browser blocked the clipboard");
+      notify(t.copyFailedToast);
     }
   };
 
@@ -48,7 +50,8 @@ export default function AgentButton({ prompt, what, className, notify }: Props) 
     <button
       className={className + (done ? " is-done" : "")}
       onClick={copy}
-      title={`Copies a prompt your coding agent can follow to install ${what}`}
+      aria-label={done ? t.promptCopied : t.giveToAgent}
+      title={format(t.copyPromptTitle, { what })}
     >
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         {done ? (
@@ -58,8 +61,8 @@ export default function AgentButton({ prompt, what, className, notify }: Props) 
         )}
       </svg>
       <span className="swap">
-        <span aria-hidden={done}>Give to your agent</span>
-        <span aria-hidden={!done}>Prompt copied</span>
+        <span aria-hidden={done}>{t.giveToAgent}</span>
+        <span aria-hidden={!done}>{t.promptCopied}</span>
       </span>
     </button>
   );

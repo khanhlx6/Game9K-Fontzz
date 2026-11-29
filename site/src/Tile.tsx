@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Family, weightName } from "./data";
+import { Family, fallback } from "./data";
+import { localizedFamily, localizedWeight, useLanguage } from "./i18n";
 
 interface Props {
   family: Family;
@@ -17,6 +18,8 @@ const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)
 
 /** One family on the index wall. Moving across it scrubs the weight live. */
 export default function Tile({ family: f, index, weight, preview, fit, intro, onFit, onHover, onOpen }: Props) {
+  const { language, t } = useLanguage();
+  const familyText = localizedFamily(f, language);
   const ref = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   const readRef = useRef<HTMLSpanElement>(null);
@@ -26,9 +29,13 @@ export default function Tile({ family: f, index, weight, preview, fit, intro, on
   const paint = (w: number) => {
     const r = Math.round(w);
     if (nameRef.current) nameRef.current.style.fontWeight = String(r);
-    if (readRef.current) readRef.current.textContent = `${weightName(r)} ${r}`;
+    if (readRef.current) readRef.current.textContent = `${localizedWeight(r, language)} ${r}`;
     if (lineRef.current) lineRef.current.dataset.w = String(r);
   };
+
+  useEffect(() => {
+    paint(anim.current.cur);
+  }, [language]);
 
   const run = () => {
     const a = anim.current;
@@ -125,14 +132,14 @@ export default function Tile({ family: f, index, weight, preview, fit, intro, on
       data-i={index}
       style={
         {
-          "--fam": `"${f.name}"`,
+          "--fam": `"${f.name}", ${fallback(f)}`,
           "--accent": `var(--accent-${f.key})`,
           "--fit": Number.isFinite(fit) ? `${fit}px` : undefined,
         } as React.CSSProperties
       }
       role="button"
       tabIndex={0}
-      aria-label={`${f.name}, ${f.kind}. Open`}
+      aria-label={`${f.name}, ${familyText.kind}. ${t.open}`}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={onLeave}
       onPointerMove={onMove}
@@ -159,7 +166,7 @@ export default function Tile({ family: f, index, weight, preview, fit, intro, on
       </span>
       <span className="tile-kind">
         {preview && <b>{f.name}</b>}
-        {f.kind}
+        {familyText.kind}
       </span>
       <span ref={readRef} className="tile-read" aria-hidden="true" />
       <div ref={lineRef} className="scrub-line" aria-hidden="true" />

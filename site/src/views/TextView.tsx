@@ -1,4 +1,5 @@
-import { Family } from "../data";
+import { Family, fallback } from "../data";
+import { format, localizedFamily, useLanguage } from "../i18n";
 
 interface Props {
   family: Family;
@@ -8,30 +9,27 @@ interface Props {
 const SIZES = [40, 28, 20, 16, 14, 12];
 
 export default function TextView({ family, weight }: Props) {
-  const ff = { fontFamily: `"${family.name}"` };
+  const { language, t } = useLanguage();
+  const copy = localizedFamily(family, language);
+  const ff = { fontFamily: `"${family.name}", ${fallback(family)}` };
   return (
     <div className="textview" style={ff}>
       <article className="tv-article">
         <h2 className="tv-headline" style={{ fontWeight: weight }}>
-          {family.headline}
+          {copy.headline}
         </h2>
-        <p className="tv-lead">{family.blurb}</p>
-        <p className="tv-body">
-          {family.name} is drawn entirely in code. Every curve, junction and terminal comes from a small set of
-          parameters, so all nine weights share one skeleton and interpolate without seams. Spacing and kerning
-          were tuned for screens first, which means it holds up in a 13 pixel table cell as well as in a hero
-          headline.
-        </p>
+        <p className="tv-lead">{copy.blurb}</p>
+        <p className="tv-body">{format(t.textBody, { name: family.name })}</p>
         <p className="tv-caption" style={{ fontWeight: Math.min(900, Math.max(400, weight)) }}>
-          Set in {family.name} at weight {weight}, body at 400.
+          {format(t.textCaption, { name: family.name, weight })}
         </p>
       </article>
-      <div className="tv-waterfall" aria-label="Size waterfall">
+      <div className="tv-waterfall" aria-label={t.sizeWaterfall}>
         {SIZES.map((s) => (
           <div key={s} className="tv-row">
             <span className="tv-size">{s}</span>
             <span className="tv-line" style={{ fontSize: s, fontWeight: weight }}>
-              The five boxing wizards jump quickly
+              {t.textWaterfall}
             </span>
           </div>
         ))}
