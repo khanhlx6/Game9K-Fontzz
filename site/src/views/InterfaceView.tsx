@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Family, fallback } from "../data";
 import { useLanguage } from "../i18n";
 
@@ -7,30 +6,15 @@ interface Props {
   weight: number;
 }
 
-const W = 1040;
-const H = 520;
 const BARS = [38, 52, 44, 61, 58, 72, 66, 80, 74, 91, 86, 100];
-/** A small product dashboard set entirely in the family, scaled to fit. */
+/** A small product dashboard that reflows from a desktop canvas to a phone layout. */
 export default function InterfaceView({ family, weight }: Props) {
   const { t } = useLanguage();
   const copy = t.dashboard;
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      setScale(Math.min(el.clientWidth / W, el.clientHeight / H, 1.25));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   const hw = { fontWeight: weight };
   return (
-    <div ref={ref} className="uiview">
-      <div className="ui" style={{ fontFamily: `"${family.name}", ${fallback(family)}`, width: W, height: H, transform: `scale(${scale})` }}>
+    <div className="uiview">
+      <div className="ui" style={{ fontFamily: `"${family.name}", ${fallback(family)}` }}>
         <aside className="ui-side">
           <div className="ui-brand">
             <span className="ui-logo" />
