@@ -1845,17 +1845,20 @@ a {
 
 .uiview {
   height: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: auto;
+  container: dashboard / inline-size;
 }
 
 .ui {
   flex: none;
-  transform-origin: center;
+  width: min(100%, 1040px);
+  height: min(100%, 520px);
   display: grid;
-  grid-template-columns: 196px 1fr;
+  grid-template-columns: 196px minmax(0, 1fr);
   background: var(--card);
   border-radius: 18px;
   overflow: hidden;
@@ -2426,8 +2429,8 @@ a {
   }
 }
 
-/* small or short screens: let the page scroll and stack */
-@media (max-width: 860px), (max-height: 600px) {
+/* tablet and phone layouts: use a scrollable page and fluid family tiles */
+@media (max-width: 860px) {
   .app {
     height: auto;
     min-height: 100dvh;
@@ -2435,16 +2438,13 @@ a {
   }
   .wall {
     flex: none;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
-    grid-auto-rows: 84px;
+    grid-auto-rows: clamp(104px, 12vw, 128px);
     margin: 0;
   }
-  .tile {
-    border-right: 0;
-  }
   .tile-name-text {
-    font-size: min(46cqh, 14cqw, var(--fit, 9999px));
+    font-size: min(42cqh, 16cqw, var(--fit, 9999px));
   }
   .filter-weight,
   .credit-bar {
@@ -2458,8 +2458,8 @@ a {
   }
   .view {
     flex: none;
-    height: min(62vh, 560px);
-    min-height: 320px;
+    height: min(64dvh, 560px);
+    min-height: 340px;
   }
   .textview {
     grid-template-columns: 1fr;
@@ -2468,7 +2468,7 @@ a {
   }
   .glyphs {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 240px;
+    grid-template-rows: minmax(220px, 1fr) 240px;
   }
   .inspector {
     border-left: 0;
@@ -2487,6 +2487,66 @@ a {
   }
   .glyph-grid.extended .glyph-cell {
     font-size: min(4cqh, 4.2cqw);
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 641px) {
+  .header {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .header-builder {
+    display: none;
+  }
+  .tester {
+    width: clamp(140px, 16vw, 190px);
+  }
+  .header-actions {
+    min-width: 0;
+    gap: 6px;
+  }
+  .get-agent {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  .wordmark {
+    min-width: 0;
+    gap: 3px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .wordmark-type {
+    gap: 3px;
+  }
+  .header-actions {
+    grid-column: 3;
+    min-width: 0;
+    gap: 4px;
+  }
+  .get {
+    margin-left: 0;
+  }
+  .get-agent {
+    padding-inline: 9px;
+  }
+  .get-dl {
+    width: 32px;
+  }
+  .uiview {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .get-agent .swap,
+  .tester,
+  .info,
+  .theme-btn::before {
+    display: none;
   }
 }
 
@@ -2535,13 +2595,20 @@ a {
   }
   .ramp-wrap {
     justify-content: space-between;
+    gap: 12px;
   }
   .ramp {
     width: auto;
+    min-width: 0;
     flex: 1;
+  }
+  .tabs {
+    width: 100%;
+    justify-content: space-between;
   }
   .tab {
     flex: 1;
+    min-width: 0;
     padding: 0 8px;
   }
   .stage-head {
@@ -2553,42 +2620,404 @@ a {
   }
   .actions > * {
     flex: 1;
+    min-width: 0;
     justify-content: center;
+  }
+  .actions .swap {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .actions .swap > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 640px) {
+  :root {
+    --pad: 12px;
+    --head-h: 56px;
+  }
   .header {
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding-inline: var(--pad);
   }
   .wordmark {
+    min-width: 0;
+    gap: 3px;
     font-size: 18px;
+    white-space: nowrap;
   }
-  .get-agent .swap {
-    display: none;
+  .wordmark-type {
+    gap: 3px;
+  }
+  .wordmark-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .dock {
+    flex: none;
+    height: 36px;
+  }
+  .dock-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .language-switch {
+    height: 24px;
+    margin-left: 1px;
+    padding-left: 3px;
+  }
+  .language-option {
+    min-width: 24px;
+    height: 28px;
+    padding-inline: 3px;
+  }
+  .header-actions {
+    grid-column: 3;
+    min-width: 0;
+    gap: 4px;
+  }
+  .get {
+    height: 32px;
+    margin-left: 0;
+  }
+  .get-agent,
+  .get-dl {
+    font-size: 12px;
   }
   .get-agent {
-    padding: 0 12px 0 16px;
+    padding-inline: 9px;
+    border-radius: 10px 0 0 10px;
   }
-  .tester {
-    display: none;
+  .get-dl {
+    width: 32px;
+    border-radius: 0 10px 10px 0;
   }
-  /* shortcuts mean nothing on touch, and the credit moves to the footer */
+  .get-agent .swap,
+  .tester,
   .info,
   .theme-btn::before {
     display: none;
   }
+  .filterbar {
+    height: 50px;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .chips {
+    gap: 2px;
+    scroll-padding-inline: 8px;
+  }
+  .chip {
+    height: 30px;
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(98px, 28vw, 120px);
+  }
+  .tile {
+    padding: 10px 12px;
+  }
+  .tile-name-text {
+    font-size: min(42cqh, 14cqw, var(--fit, 9999px));
+  }
+  .stage-head {
+    gap: 10px;
+    padding-top: 10px;
+  }
+  .stage-title {
+    width: 100%;
+    gap: 0;
+  }
+  .stage-name {
+    font-size: clamp(24px, 7vw, 30px);
+  }
   .stage-meta {
     display: none;
   }
+  .actions {
+    gap: 8px;
+  }
+  .actions > * {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .strip {
+    height: 46px;
+    gap: 4px;
+  }
+  .strip-back {
+    height: 34px;
+    margin-right: 0;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .strip-list {
+    scroll-padding-inline: 16px;
+  }
+  .strip-item {
+    height: 32px;
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+  .view {
+    height: min(60dvh, 520px);
+    min-height: 320px;
+    padding-top: 10px;
+  }
+  .view-interface {
+    height: min(72dvh, 620px);
+    min-height: 460px;
+  }
+  .uiview {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .view-glyphs {
+    height: clamp(560px, 76dvh, 700px);
+    min-height: 560px;
+  }
   .glyphs {
-    grid-template-rows: 1fr 220px;
+    grid-template-rows: minmax(300px, 1fr) 240px;
+  }
+  .glyph-sets {
+    flex-wrap: wrap;
+  }
+  .textview {
+    gap: 22px;
+  }
+  .tv-line {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .site-footer {
+    align-items: flex-start;
+    gap: 10px 14px;
+    padding: 12px var(--pad);
+  }
+  .footer-brand-group {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .footer-tagline {
+    font-size: 11px;
+  }
+  .footer-links {
+    gap: 14px;
+    font-size: 11px;
+  }
+  .footer-builder {
+    font-size: 11px;
+  }
+  .credit-foot {
+    padding: 18px 12px 24px;
+  }
+  .credit-foot .credit {
+    white-space: normal;
+    line-height: 1.5;
   }
 }
 
 @media (max-width: 360px) {
+  .header {
+    gap: 6px;
+    padding-inline: 10px;
+  }
   .wordmark {
-    font-size: 16px;
+    font-size: 15px;
+  }
+  .dock-btn {
+    width: 28px;
+  }
+  .language-option {
+    min-width: 22px;
+    padding-inline: 2px;
+  }
+  .get-agent {
+    padding-inline: 8px;
+  }
+  .get-dl {
+    width: 30px;
+  }
+  .footer-links {
+    gap: 10px;
+  }
+  .tab {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 861px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .wall {
+    flex: none;
+    grid-template-rows: none;
+    grid-auto-rows: clamp(76px, 13vh, 96px);
+  }
+  .detail {
+    flex: none;
+  }
+  .view {
+    flex: none;
+    height: min(58dvh, 440px);
+    min-height: 300px;
+  }
+}
+
+@container dashboard (max-width: 640px) {
+  .ui {
+    width: 100%;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 14px;
+  }
+  .ui-side {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ui-brand {
+    flex: none;
+    gap: 8px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .ui-logo {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+  }
+  .ui-nav {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ui-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .ui-nav-item {
+    flex: none;
+    height: 30px;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .ui-nav-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+  }
+  .ui-user {
+    display: none;
+  }
+  .ui-main {
+    gap: 10px;
+    padding: 12px;
+  }
+  .ui-top {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ui-top h3 {
+    font-size: clamp(18px, 5cqi, 22px);
+  }
+  .ui-top p {
+    font-size: 11px;
+  }
+  .ui-buttons {
+    gap: 6px;
+  }
+  .ui-btn {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .ui-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ui-card {
+    min-width: 0;
+    overflow: hidden;
+    gap: 3px;
+    padding: 8px;
+  }
+  .ui-label {
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-value {
+    font-size: clamp(16px, 5cqi, 22px);
+  }
+  .ui-delta {
+    font-size: 9px;
+    line-height: 1.25;
+  }
+  .ui-bottom {
+    flex: none;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(140px, auto) auto;
+    gap: 8px;
+  }
+  .ui-card-head {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .ui-card-head .ui-label {
+    margin-left: auto;
+  }
+  .ui-bars {
+    gap: 4px;
+  }
+  .ui-row {
+    grid-template-columns: minmax(0, 1fr) auto 30px;
+    gap: 6px;
+    padding: 7px 0;
+  }
+  .ui-row b,
+  .ui-row small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-row b,
+  .ui-amt {
+    font-size: 11px;
+  }
+  .ui-row small,
+  .ui-time {
+    font-size: 10px;
   }
 }
 

@@ -99,7 +99,7 @@ export default function Detail(p: Props) {
         </div>
       </div>
 
-      <div className="view" key={p.mode}>
+      <div className={`view view-${p.mode}`} key={p.mode}>
         {p.mode === "type" && <TypeView family={f} weight={p.weight} text={p.text} onText={p.onText} />}
         {p.mode === "text" && <TextView family={f} weight={p.weight} />}
         {p.mode === "interface" && <InterfaceView family={f} weight={p.weight} />}
